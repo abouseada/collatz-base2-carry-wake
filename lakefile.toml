@@ -1,0 +1,20 @@
+name = "CollatzBase2Sieve"
+version = "1.0.0"
+keywords = ["math", "collatz", "number-theory", "formal-verification"]
+defaultTargets = ["CollatzBase2Sieve"]
+
+[leanOptions]
+# Pretty-prints `fun a ↦ b`
+pp.unicode.fun = true
+# Disables implicit undeclared variables to enforce strict theorem statements
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+# Keep this tag synchronized with your `lean-toolchain` file (e.g., leanprover/lean4:v4.14.0)
+rev = "v4.14.0"
+
+[[lean_lib]]
+name = "CollatzBase2Sieve"

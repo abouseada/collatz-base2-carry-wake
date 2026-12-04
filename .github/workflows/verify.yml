@@ -1,0 +1,112 @@
+name: Verify Collatz Base-2 Proof & Axiom Audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  lean4-verify-and-audit:
+    name: Lean 4 Build & Kernel Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (Lean 4 version manager)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Cache .lake packages and Mathlib build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: ${{ runner.os }}-lean4-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}
+          restore-keys: |
+            ${{ runner.os }}-lean4-
+
+      - name: Fetch precompiled Mathlib4 cache
+        run: |
+          lake update
+          lake exe cache get
+
+      - name: Build CollatzBase2Sieve & Run Strict Axiom Audit
+        run: |
+          set -euo pipefail
+          LOG="lean_verification_log.txt"
+          {
+            echo "=== CollatzBase2Sieve CI Verification Log ==="
+            echo "Timestamp (UTC): $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+            echo "Commit SHA     : ${{ github.sha }}"
+            echo "Toolchain      : $(cat lean-toolchain)"
+            echo "Lean Version   : $(lake env lean --version)"
+            echo ""
+            echo "--- [1/2] Building CollatzBase2Sieve ---"
+            lake build CollatzBase2Sieve
+            echo ""
+            echo "--- [2/2] Running AuditAxioms.lean ---"
+            lake env lean AuditAxioms.lean
+          } 2>&1 | tee "$LOG"
+
+          echo "=== Enforcing Strict Foundational Axiom Allowlist ==="
+          python3 - <<'EOF'
+          import re, sys
+
+          with open("lean_verification_log.txt", "r", encoding="utf-8") as f:
+              text = f.read()
+
+          for bad in ("sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"):
+              if bad in text:
+                  print(f"[FAIL] Forbidden axiom detected: {bad}")
+                  sys.exit(1)
+
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          audited = 0
+
+          for line in text.splitlines():
+              m = re.match(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", line.strip())
+              if m:
+                  thm, ax_str = m.group(1), m.group(2).strip()
+                  axioms = {a.strip() for a in ax_str.split(",") if a.strip()}
+                  unexpected = axioms - allowed
+                  if unexpected:
+                      print(f"[FAIL] {thm} uses non-standard axioms: {unexpected}")
+                      sys.exit(1)
+                  audited += 1
+              elif "does not depend on any axioms" in line:
+                  audited += 1
+
+          if audited < 11:
+              print(f"[FAIL] Expected >= 11 audited theorems, found only {audited}.")
+              sys.exit(1)
+
+          print(f"[PASS] Audited {audited} theorems cleanly with only standard Lean 4 axioms.")
+          EOF
+
+      - name: Upload Verification Log Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-verification-log
+          path: lean_verification_log.txt
+          retention-days: 90
+
+  python-verify:
+    name: Python Verification Suite (Suites 1-6)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run verify_collatz_base2_sieve.py
+        run: python3 scripts/verify_collatz_base2_sieve.py

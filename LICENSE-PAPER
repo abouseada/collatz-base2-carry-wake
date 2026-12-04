@@ -1,0 +1,56 @@
+﻿Manuscript Copyright and License Notice (All Rights Reserved)
+
+Copyright (c) 2026 Ayman Abou-Seada. All Rights Reserved.
+
+Title: Base-2 Carry-Wake Dynamics, Canonical 01_2-Core Quotienting,
+       and Modulo-4096 Multi-Epoch Sieve Reductions for the 3n+1 Problem
+
+Author & Copyright Holder : Ayman Abou-Seada
+ORCID                     : 0009-0001-8021-7116
+Correspondence / arXiv    : abouseada@gmail.com
+GitHub Email              : ayman.abou-seada@intel.com
+
+SCOPE OF THIS LICENSE
+This license notice applies strictly to the manuscript and written scholarly
+materials located in the `paper/` directory of this repository, including
+`paper/collatz_base2_paper.tex`, any compiled PDFs, figures, tables, and
+associated documentation prose.
+
+This notice does NOT apply to the formal verification code, Python scripts,
+or build/CI configuration files (`CollatzBase2Sieve.lean`, `AuditAxioms.lean`,
+`scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, and
+`.github/`), which are separately licensed under the MIT License in
+`LICENSE-CODE`.
+
+TERMS OF USE
+1. Retention of Ownership:
+   The author retains 100% copyright ownership and all exclusive rights to the
+   manuscript, including the right to submit, revise, and publish the work in
+   peer-reviewed journals, books, or other scholarly venues.
+
+2. Permitted Academic & Review Use:
+   Permission is granted to view, download, and print copies of the manuscript
+   for personal study, academic research, mathematical peer review, and arXiv
+   `math.NT` endorsement evaluation, provided that proper scholarly attribution
+   is given to the author.
+
+3. Restrictions:
+   Except as permitted by applicable copyright law (such as fair use or fair
+   dealing for scholarly citation and brief quotation), no part of the
+   manuscript may be reproduced, republished, distributed, adapted, translated,
+   or used for commercial purposes without prior written permission from the
+   copyright holder.
+
+4. Preprint Distribution (arXiv):
+   Upon endorsement and posting to arXiv (category math.NT, cross-listed to
+   math.DS), the posted preprint version is intended to be distributed under
+   the `arXiv.org perpetual, non-exclusive license 1.0`, under which the author
+   retains full copyright ownership.
+
+PERMISSIONS & INQUIRIES
+For permission requests, journal correspondence, or arXiv `math.NT`
+endorsement inquiries, please contact:
+  Ayman Abou-Seada
+  Primary / arXiv Email : abouseada@gmail.com
+  GitHub Email          : ayman.abou-seada@intel.com
+  ORCID                 : 0009-0001-8021-7116

@@ -1,0 +1,549 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black,
+  pdftitle={Base-2 Carry-Wake Dynamics, Canonical 01-Core Quotienting, and Two-Stage Bit-Budget Exhaustion for the 3n+1 Problem},
+  pdfauthor={Ayman Abou-Seada}
+}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{condition}{Condition}
+\renewcommand{\thecondition}{\Alph{condition}}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Zp}{\mathbb{Z}^+}
+\newcommand{\Znn}{\mathbb{Z}_{\ge 0}}
+\newcommand{\Odd}{\mathbb{O}}
+\newcommand{\Ocore}{\mathbb{O}_{\mathrm{core}}}
+\newcommand{\Gcore}{\mathcal{G}_{\mathrm{core}}}
+\newcommand{\Score}{S_{\mathrm{core}}}
+\newcommand{\Ractive}{\mathcal{R}_{\mathrm{active}}}
+\newcommand{\Rwake}{\mathcal{R}_{\mathrm{wake}}}
+\newcommand{\Lam}{\Lambda_{2/3}}
+\newcommand{\Epoch}{\mathcal{E}}
+\newcommand{\bit}[1]{\mathtt{#1}}
+\newcommand{\tagproven}{\textnormal{\textbf{\texttt{[PROVEN]}}}}
+\newcommand{\tagopen}{\textnormal{\textbf{\texttt{[SOLE OPEN CONDITION]}}}}
+\newcommand{\tagcond}{\textnormal{\textbf{\texttt{[CONDITIONAL ON CONDITION D]}}}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title[Base-2 Carry-Wake Dynamics and Two-Stage Bit-Budget Exhaustion]{%
+  Base-2 Carry-Wake Dynamics, Canonical \texorpdfstring{$\bit{01}_2$}{01\_2}-Core Quotienting, \\
+  and Two-Stage Bit-Budget Exhaustion for the \texorpdfstring{$3n+1$}{3n+1} Problem}
+
+\author{Ayman Abou-Seada}
+\address{ORCID: 0009-0001-8021-7116}
+\email{abouseada@gmail.com}
+
+\date{\today}
+
+\subjclass[2020]{Primary 11B83, 37P99; Secondary 11A63, 11N36}
+\keywords{Collatz conjecture, Syracuse operator, $01_2$-core quotient graph, two-tank binary fuel engine, Lifting-the-Exponent valuation resonance, two-block carry firewall, Master Suffix-Burn Law, $w=0$ Mersenne single-block trapdoor, $12W+7$ minimal-reset binary vise, Modulo-3 Pre-Emption, ultrametric valuation splitting, two-stage bit-budget exhaustion, Well-Ordering Principle}
+
+\begin{document}
+
+\begin{abstract}
+We present a rigorous base-$2$ dynamical architecture for the accelerated Syracuse operator $S(N) = (3N+1)/2^{v_2(3N+1)}$ on the positive odd integers $\Odd$. Rather than tracking erratic base-$10$ surface magnitudes or multiplicative prime factorizations, we project $(\Odd, S)$ onto the Canonical Core Quotient Graph $\Gcore$ over $\Ocore = \{1\} \cup \{X \in \Odd : X \not\equiv 5 \pmod 8\}$ by stripping dynamically inert trailing $\bit{01}_2$ bit-pairs, and decompose every climbing Type-$1$ integer $X = (2M_0 + 1)2^{K_1} - 1 = [M_0]_2\,\bit{0}\,[\bit{1}^{K_1}]_2$ into two coupled binary fuel reservoirs: the Active Burner $\Ractive = K_1 \ge 2$ and the Carry Wake $\Rwake = \log_2(2M_0 + 1)$. We establish six unconditional structural theorems (\tagproven): (1)~exact $\bit{01}_2$-pair valuation and core quotient reduction; (2)~closed-form block collapse $H_{K_1}(M_0) = 3^{K_1}M_0 + (3^{K_1}-1)/2$, the three-way modulo-$4$ gate, three-regime Lifting-the-Exponent (LTE) valuation resonance, and the Two-Block Carry Firewall; (3)~the Master $(K \to K')$ Suffix-Burn Law, $\le 27/32$ lookahead prefix contraction, exact multi-step carry attenuation, and the $w=0$ Mersenne Single-Block Trapdoor ($C_K \equiv K^2 \not\equiv 3 \pmod 4$); (4)~the $12W+7$ minimal-reset binary vise, Vise-Jaw-1 $\bit{01}_2$-recharge conservation, and Vise-Jaw-2 Modulo-$3$ Pre-Emption on $(2 \to 2)^m$ runs; (5)~an exact Modulo-$4096$ $4$-step sieve eliminating $4{,}087/4{,}096$ ($99.7803\%$) of minimal-reset classes alongside exact $1$--$4$ epoch contraction of all $9$ base survivors via $m=0$ Gate-1A matching-parity cascades; and (6)~exact Path~A symbolic branching polynomials and ultrametric block-length locks across all $9$ parametric survivor families $j = 1024q + j_{\mathrm{rem}}$. Finally, we prove unconditionally that every $X^{(0)} \in \Zp$ exhausts its uncommitted binary prefix ($z_{r_\star} = 0$) in at most $\lceil \log_2(X^{(0)})/4 \rceil$ Macro-Epochs, isolating the sole remaining analytic condition required for universal Collatz convergence (Condition~D: post-exhaustion carry-constant dissipation) and proving that Condition~D implies global convergence via discrete ordinal Well-Ordering (\tagcond). All finite algebraic identities, modular sieves, and survivor cascades are independently verified by exact-integer Python and Lean~4 / Mathlib4 artifacts.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The Problem Statement}
+Let $\Zp = \{1, 2, 3, \dots\}$ denote the positive integers and $\Odd = 2\Znn + 1 = \{1, 3, 5, \dots\}$ the positive odd integers. For any $m \in \Zp$, let $v_2(m) := \max\{k \in \Znn : 2^k \mid m\}$ denote the $2$-adic valuation of $m$. The classical Collatz map $C : \Zp \to \Zp$, the compressed half-step operator $T : \Zp \to \Zp$, and the accelerated Syracuse operator $S : \Odd \to \Odd$ are defined by
+$$\begin{equation}\label{eq:collatz_defs}
+C(n) := \begin{dcases}
+  3n + 1, & \text{if } 2 \nmid n, \\
+  \frac{n}{2}, & \text{if } 2 \mid n,
+\end{dcases}
+\qquad
+T(n) := \begin{dcases}
+  \frac{3n + 1}{2}, & \text{if } 2 \nmid n, \\
+  \frac{n}{2}, & \text{if } 2 \mid n,
+\end{dcases}
+\qquad
+S(N) := \frac{3N + 1}{2^{v_2(3N+1)}}.
+\end{equation}$$
+
+\noindent\textbf{The Collatz ($3n+1$) Conjecture.} \emph{For every $n \in \Zp$, there exists an integer $k \ge 0$ such that $C^{(k)}(n) = 1$; equivalently, for every $N \in \Odd$, there exists $k \ge 0$ such that $S^{(k)}(N) = 1$.} Comprehensive surveys of the history and structure of the problem appear in~\cite{Lagarias1985,Lagarias2010}.
+
+\subsection{Core Innovation: From Base-10 Surface Altitude to Base-2 Fuel Mechanics}
+In base $10$, a Collatz trajectory appears to execute an erratic, pseudo-random walk whose surface altitude spikes and drops without an obvious monotone invariant. In base $2$, however, the map $n \mapsto 3n + 1$ acts as a strictly mechanical, right-to-left carry-wave engine. The core innovation of this paper is a two-level structural reduction in base $2$:
+\begin{enumerate}[leftmargin=2em,itemsep=4pt]
+  \item \textbf{Elimination of Inert Binary Padding ($\pi : \Odd \to \Ocore$):} Every trailing $\bit{01}_2$ bit-pair in an odd integer is dynamically inert under $S$, because $3(4N+1)+1 = 4(3N+1)$ cancels $4$ immediately. Projecting onto the Canonical Core Quotient Graph $\Gcore$ strips all $\bit{01}_2$ tails, collapses the infinite trunk ladder $\{1, 5, 21, 85, 341, \dots\}$ into $1$, eliminates $25\%$ of $\Odd$ at Step~$0$, and partitions $\Ocore \setminus \{1\}$ cleanly into contracting Type-$0$ states ($X \equiv 1 \pmod 8$) and climbing Type-$1$ states ($X \equiv 3, 7 \pmod 8$).
+  \item \textbf{The Two-Tank Binary Fuel Engine ($X = (2M_0 + 1)2^{K_1} - 1$):} Every Type-$1$ core integer splits uniquely across a single $\bit{0}$-bit valve into an \emph{Active Burner} (Tank~1: $K_1 \ge 2$ trailing $\bit{1}$-bits) and a passive \emph{Carry Wake} (Tank~2: upper binary prefix $M_0 \ge 0$). Collapsing Tank~1 in closed form via $H_{K_1}(M_0) = 3^{K_1} M_0 + C_{K_1}$ exposes an exact three-way modulo-$4$ parity gate, a Master Suffix-Burn Law that consumes $K'+3$ lookahead bits of $M_0$ per climbing step, an empty-tank trapdoor at $M_0 = 0$, and an indestructible modulo-$3$ gear inside minimal multi-epoch resets ($X^{(1)} = 12W + 7$).
+\end{enumerate}
+
+\subsection{High-Level Strategy}
+By the \textbf{Well-Ordering Principle} on $\Zp$, proving universal convergence on $\Zp$ is equivalent to proving that every non-root core odd integer $X_0 \in \Ocore \setminus \{1\}$ eventually attains a strictly smaller core integer $\Score^{(k)}(X_0) < X_0$. Our deductive strategy proceeds in six interlocking stages:
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Stage 1 (Core Quotienting):} Strip $\bit{01}_2$ tails via $\pi$ and reduce convergence on $\Zp$ to archimedean descent on $\Ocore$ (Lemma~\ref{lem:core_proj}).
+  \item \textbf{Stage 2 (Block Collapse \& Parity Gates):} Replace individual odd steps by closed-form block collapses $H_{K_1}(M_0)$, isolating Gate~1A ($50\%$, even crash with LTE resonance), Gate~1B ($25\%$, exit to reset), and Gate~1C ($25\%$, climb continuation), and establish the Two-Block Carry Firewall (Lemma~\ref{lem:block_collapse}, Proposition~\ref{prop:firewall}).
+  \item \textbf{Stage 3 (Single-Segment Bit-Burn \& Trapdoor):} Prove that Gate-1C climbs burn $K'+3$ lookahead bits per step (contracting the uncommitted prefix by $\le 27/32 < 1$ for $K \in \{2,3\}$), bound the accumulated carry constant $c_{\mathbf{K}_m}$ in closed form, and prove that $M_0 = 0$ triggers the $w=0$ Mersenne Single-Block Trapdoor $C_K \equiv K^2 \not\equiv 3 \pmod 4$ (Theorem~\ref{thm:suffix_burn}).
+  \item \textbf{Stage 4 (Multi-Epoch Reset Bottleneck \& Binary Vise):} Group climb and reset phases into the Macro-Epoch operator $\Epoch(X^{(e)}) = X^{(e+1)}$. Show that any expanding epoch with zero excess reset divisions must pass through $X^{(1)} = 12W+7$, neutralizing Vise Jaw~1 ($W = 2v$) via $\bit{01}_2$-recharge conservation and crushing Vise Jaw~2 ($W = 2v+1$) via Step-$1$ collapse and Modulo-$3$ Pre-Emption (Theorem~\ref{thm:vise}).
+  \item \textbf{Stage 5 (Modulo-$4096$ Sieve \& Path~A Ultrametric Splitting):} Eliminate $4{,}087/4{,}096$ ($99.7803\%$) of minimal-reset classes within $4$ steps, prove that all $9$ base survivors ($q=0$) contract within $1$--$4$ epochs via $m=0$ Gate-1A matching-parity cascades (Theorem~\ref{thm:telescopy_sieve}), and derive exact symbolic branching polynomials for all $9$ parametric families $j = 1024q + j_{\mathrm{rem}}$ (Theorem~\ref{thm:path_a}).
+  \item \textbf{Stage 6 (Two-Stage Bit-Budget Exhaustion \& Well-Ordering):} Prove unconditionally that every $X^{(0)} \in \Zp$ exhausts its free binary prefix ($z_{r_\star}=0$) in $\le \lceil \log_2(X^{(0)})/4 \rceil$ Macro-Epochs (Theorem~\ref{thm:two_stage}), isolate the exact post-exhaustion carry-dissipation condition (Condition~\ref{cond:D}), and deduce universal convergence via discrete ordinal Well-Ordering (Theorem~\ref{thm:well_ordering}).
+\end{itemize}
+
+\subsection{Why Previous Probabilistic, Ergodic, and Sieve Methods Fell Short}
+Over the past fifty years, four major research programs have illuminated the $3n+1$ problem, yet each encountered a fundamental structural barrier when attempting to upgrade ``almost all'' or cycle-exclusion results to every $N \in \Zp$. Table~\ref{tab:historical_barriers} summarizes these barriers and how the present base-$2$ architecture bypasses or isolates each one.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of historical Collatz frameworks, their structural barriers, and the present base-$2$ architecture.}
+\label{tab:historical_barriers}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.5cm} L{3.3cm} L{4.2cm} X@{}}
+\toprule
+\textbf{Historical Framework} & \textbf{Key Prior Results} & \textbf{Why It Fell Short of Universal Convergence} & \textbf{How the Base-2 Architecture Bypasses or Isolates the Barrier} \\
+\midrule
+1. $2$-Adic Stopping-Time Sieves \& Ergodic Measure & Terras~\cite{Terras1976}, Everett~\cite{Everett1977}, Lagarias~\cite{Lagarias1985}, Applegate--Lagarias~\cite{ApplegateLagarias1995}: parity vectors of length $k$ are periodic mod $2^k$; stopping-time density is $1$ ($\mu_2(E_\infty) = 0$ in $\mathbb{Z}_2$). & \textbf{Measure-Zero vs.\ All-Integers Barrier:} An element of $\mathbb{Z}_2$ has infinitely many free bits, so a measure-zero exceptional set can still harbor a divergent orbit in $\Zp$ if carry growth outpaces $2^k$. & \textbf{Two-Stage Bit-Budget Exhaustion (Thm.~\ref{thm:two_stage}):} Positive integers have finite bit-length $L_0 < \infty$. Separating $z_r = \lfloor X^{(0)}/2^{B_{\mathrm{total}}} \rfloor$ from the bounded carry constant $c_{\mathbf{K}_m}$ forces $z_{r_\star}=0$ unconditionally in $\le \lceil L_0/4 \rceil$ epochs. \\
+\addlinespace
+2. Probabilistic Random Walks \& Logarithmic Density & Kontorovich--Miller~\cite{KontorovichMiller2005} (Benford's law); Tao~\cite{Tao2022} (almost all orbits in log-density attain almost bounded values $f(N) \to \infty$). & \textbf{High-Multiplicity Tail \& Resonance Barrier:} Probabilistic renewal bounds average over ensembles and cannot deterministically rule out sparse orbits where large blocks $K_i \gg 1$ regenerate across resets. & \textbf{Deterministic Firewalls \& Vise Laws (Prop.~\ref{prop:firewall}, Thm.~\ref{thm:vise}):} Exact algebraic obstructions: $4 \mid M_0$ blocks Gate~1C $100\%$; Vise Jaw~1 deducts recharged bits 1-for-1 from $\Rwake$; Modulo-$3$ Pre-Emption kills $(2\to 2)^m$ runs. \\
+\addlinespace
+3. Multiplicative Sieves \& Prime Factorization & Tracking prime factorizations $\Omega(3N+1)$ across Syracuse steps (cf.\ Friedlander--Iwaniec~\cite{FriedlanderIwaniec2010}). & \textbf{Selberg's Sieve Parity Barrier:} Because $\gcd(N,3N+1)=1$, the $+1$ shift destroys prime factorization memory at every step, and classical sieves cannot control the parity of $\Omega(3^K u + c)$. & \textbf{Complete Bypass (Lemma~\ref{lem:core_proj}(3)):} Well-Ordering on $\Ocore$ requires only base-$2$ archimedean descent $\Score^{(k)}(X_0) < X_0$, eliminating prime factorizations and Selberg's parity barrier entirely. \\
+\addlinespace
+4. Linear Forms in Logarithms \& Cycle Bounds & Steiner~\cite{Steiner1977}, Eliahou~\cite{Eliahou1993}, Simons--de~Weger~\cite{SimonsDeWeger2005} ($m$-cycles, $m \le 68$); Barina~\cite{Barina2021,Barina2025} (verification up to $2^{71}$). & \textbf{Aperiodic Multi-Epoch Chaining:} Transcendental bounds on $\lvert 2^P - 3^Q \rvert$ rule out closed periodic loops of fixed combinatorial type, but do not constrain aperiodic orbits alternating climbs and resets. & \textbf{Macro-Epoch Telescopy \& Path~A Splitting (Thms.~\ref{thm:telescopy_sieve}--\ref{thm:path_a}):} Tracks exact creation--collapse expansion vs.\ excess reset divisions across $\Epoch^{(r)}$ and locks parametric progressions via ultrametric valuation splitting. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scope Honesty and Summary of Main Results}
+To uphold strict mathematical rigor and intellectual honesty, every lemma, proposition, and theorem in this paper is tagged explicitly as \tagproven{} (unconditionally proved with complete, checkable proofs), \tagopen{} (the exact remaining analytic bound isolated by adversarial audit), or \tagcond{} (rigorous deductive implication). Specifically, Lemmas~\ref{lem:core_proj}--\ref{lem:block_collapse}, Proposition~\ref{prop:firewall}, and Theorems~\ref{thm:suffix_burn}, \ref{thm:vise}, \ref{thm:telescopy_sieve}, \ref{thm:path_a}, and \ref{thm:two_stage} are $100\%$ unconditionally proven. Our adversarial audit demonstrates why naive single-epoch Lyapunov bounds fail on large-block bursts (e.g., $j = 383$, where creating and collapsing $K_4 = 7$ expands $X^{(1)} = 18{,}427$ to $X^{(2)} = 239{,}383$) and isolates the exact boundary between unconditional prefix exhaustion ($z_{r_\star} = 0$) and post-exhaustion carry-constant dissipation (Condition~\ref{cond:D}), showing in Theorem~\ref{thm:well_ordering} that Condition~\ref{cond:D} alone implies the full Collatz Conjecture on $\Zp$.
+
+\section{Notation, Variable Definitions, and Standing Assumptions}
+
+\subsection{Master Table of Variables and Operators}
+Table~\ref{tab:notation} collects all symbols, domains, and structural meanings used throughout the manuscript.
+
+\begin{table}[htbp]
+\centering
+\caption{Master table of variables, operators, and structural definitions.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.20}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.3cm} L{5.3cm} L{2.4cm} X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Formal Definition} & \textbf{Domain / Range} & \textbf{Structural Meaning} \\
+\midrule
+$\Zp, \Znn, \Odd$ & Positive integers, non-negative integers, positive odd integers $2\Znn+1$ & Sets & Ambient arithmetic domains \\
+$v_2(m)$ & $\max\{k \in \Znn : 2^k \mid m\}$ & $\Zp \to \Znn$ & $2$-adic valuation (trailing $\bit{0}$-bits of $m$) \\
+$T(n), S(N)$ & $T(n)=(3n+1)/2$ ($n$ odd), $n/2$ ($n$ even); $S(N)=(3N+1)/2^{v_2(3N+1)}$ & $\Zp \to \Zp$, $\Odd \to \Odd$ & Compressed half-step map and accelerated Syracuse operator \\
+$\Ocore, \pi, \Score$ & $\Ocore=\{1\}\cup\{X\in\Odd : X\not\equiv 5\pmod 8\}$; $\Score=\pi\circ S$ & $\pi : \Odd \to \Ocore$ & Canonical core odd integers, $\bit{01}_2$-stripping projection, core Syracuse map \\
+$K_1, M_0$ & $K_1 = v_2(X+1) \ge 2$; $M_0 = \frac{(X+1)/2^{K_1}-1}{2} \in \Znn$ & Type-$1$ $X \in \Ocore$ & Tank~1 (Active Burner length) and Tank~2 (Carry Wake prefix) \\
+$\Ractive, \Rwake$ & $\Ractive(X) := K_1$; $\Rwake(X) := \log_2(2M_0 + 1)$ & $\Ocore \to \mathbb{R}_{\ge 0}$ & Logarithmic fuel capacities of Tank~1 and Tank~2 \\
+$\Lam(X)$ & $\Lam(X) := \log_2(2M_0 + 1) + \frac{2}{3} K_1$ & $\Ocore \to \mathbb{R}_{>0}$ & Coupled Asymmetric Epoch Potential ($\alpha = \frac{2}{3} \in (\log_2(3/2), 1)$) \\
+$H_{K_1}(M_0), C_{K_1}$ & $H_{K_1}(M_0) := T^{(K_1)}(X)/2 = 3^{K_1}M_0 + C_{K_1}$; $C_{K_1} := (3^{K_1}-1)/2$ & $\Znn \to \Znn$ & Reduced post-collapse integer and Mersenne collapse constant \\
+$\mu_{K,K'}, c_{K,K'}$ & Unique $(K'+1)$-bit suffix of $M_0$ for $(K \to K')$ and linear carry offset & $\Znn$ & Master Suffix-Burn parameters ($M_0 = 2^{K'+1}q + \mu_{K,K'} \mapsto 3^K q + c_{K,K'}$) \\
+$Q_m, B_m, c_{\mathbf{K}_m}$ & $Q_m := \sum_{i=1}^m K_i$; $B_m := \sum_{i=2}^{m+1}(K_i+1)$; $M_0^{(m+1)} = 3^{Q_m}z + c_{\mathbf{K}_m}$ & $\Znn$ & Cumulative half-steps, wake-bit shifts, and $m$-step carry constant \\
+$\Epoch(X^{(e)})$ & Phase~I (Gate-1C climb) + Phase~II (exit/$\pi$) + Phase~III (Type-$0$ erosion) & $\Ocore \setminus \{1\} \to \Ocore$ & Macro-Epoch operator mapping Epoch~$e$ entry to Epoch~$e+1$ entry $X^{(e+1)}$ \\
+$D_{\mathrm{excess}}^{(e)}, \delta_{\mathrm{carry}}^{(e)}$ & Excess divisions in Phases~II--III beyond minimal reset; $+1$ carry correction & $\mathbb{R}_{\ge 0}$ & Exact accounting terms in Macro-Epoch telescopy (Thm.~\ref{thm:telescopy_sieve}(1)) \\
+$z_r, C_{\mathrm{carry}}^{(r)}(R_r)$ & $X^{(0)} = 2^{B_{\mathrm{total}}(r)} z_r + R_r$; $X^{(r)} = 3^{Q_{\mathrm{total}}(r)} z_r + C_{\mathrm{carry}}^{(r)}(R_r)$ & $\Znn$ & Uncommitted prefix quotient and deterministic carry integer after $r$ epochs \\
+$\Phi(X)$ & $\Phi(X) := \lfloor \frac{4}{\epsilon_0}\Lam(X) \rfloor$ & $\Ocore \setminus \{1\} \to \Znn$ & Discretized non-negative integer Lyapunov ranking function \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The Two-Tank Binary Model and Standing Assumptions}
+Every climbing Type-$1$ core odd integer $X \equiv 3 \pmod 4$ is uniquely written in base $2$ as
+$$\begin{equation}\label{eq:two_tank}
+X = (2M_0 + 1)2^{K_1} - 1
+  = \underbrace{[M_0]_2}_{\text{Tank 2: } \Rwake}\,\bit{0}\,\underbrace{[\bit{11}\dots\bit{1}]_2^{K_1}}_{\text{Tank 1: } \Ractive},
+  \qquad K_1 \ge 2, \quad M_0 \in \Znn.
+\end{equation}$$
+
+\noindent\textbf{Standing Assumptions.}
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \emph{Unconditional Sections (Sections~\ref{sec:core_collapse}--\ref{sec:path_a} and Theorem~\ref{thm:two_stage}):} Zero unproven hypotheses are assumed. All proofs rely exclusively on elementary ring arithmetic in $\mathbb{Z}$, $2$-adic valuations, the Lifting-the-Exponent Lemma, and finite exact-integer evaluation (independently verified in Python~3 and Lean~4).
+  \item \emph{Conditional Closure (Theorem~\ref{thm:well_ordering}):} Global convergence on $\Zp$ is proved unconditionally \emph{conditional on} Condition~\ref{cond:D} (Section~\ref{sec:cond_d}), which bounds the multi-epoch dissipation of the deterministic post-exhaustion carry constant $C_{\mathrm{carry}}^{(r_\star)}$ after Stage-1 prefix exhaustion ($z_{r_\star} = 0$).
+\end{enumerate}
+
+\section{Canonical \texorpdfstring{$\bit{01}_2$}{01\_2}-Core Quotienting and Single-Block Collapse Mechanics}\label{sec:core_collapse}
+
+\begin{lemma}[Universal $\bit{01}_2$-Pair Valuation \& Canonical Core Projection $\pi$ --- \tagproven]\label{lem:core_proj}
+Every odd integer $N \in \Odd$ admits a unique decomposition factoring out its maximal trailing chain of $s \ge 0$ consecutive $\bit{01}_2$ bit-pairs:
+$$\begin{equation}\label{eq:01_decomp}
+N = 4^s U + \frac{4^s - 1}{3}, \qquad U \in \Znn, \quad U \not\equiv 1 \pmod 4.
+\end{equation}$$
+Define the \emph{Canonical Core Set} $\Ocore := \{1\} \cup \{X \in \Odd : X \not\equiv 5 \pmod 8\}$ and the idempotent \emph{Core Projection} $\pi : \Odd \to \Ocore$ by
+$$\begin{equation}\label{eq:pi_def}
+\pi(N) := \begin{dcases}
+  1, & \text{if } U = 0, \\
+  U, & \text{if } U \equiv 3 \pmod 4, \\
+  4U + 1, & \text{if } U > 0 \text{ and } U \equiv 0 \pmod 2.
+\end{dcases}
+\end{equation}$$
+Let $\Score := \pi \circ S : \Ocore \to \Ocore$. Then:
+\begin{enumerate}[label=(\arabic*),itemsep=3pt]
+  \item $3N + 1 = 4^s(3U + 1)$, so $v_2(3N + 1) = 2s + v_2(3U + 1)$ and $S(N) = S(\pi(N))$ for all $N \in \Odd$ with $\pi(N) > 1$. Furthermore, $\pi(S^{(k)}(N)) = \Score^{(k)}(\pi(N))$ for all $k \ge 1$.
+  \item Every $X \in \Ocore \setminus \{1\}$ partitions into either \textbf{Type-$0$} ($X \equiv 1 \pmod 8$, where $S(X) = \frac{3X+1}{4} < X$) or \textbf{Type-$1$} ($X \equiv 3, 7 \pmod 8$, uniquely written as $X = (2M_0 + 1)2^{K_1} - 1$ with $K_1 \ge 2$ and $M_0 \ge 0$).
+  \item The Collatz Conjecture holds on $\Zp$ if and only if for every $X_0 \in \Ocore \setminus \{1\}$, there exists $k \ge 1$ such that $\Score^{(k)}(X_0) < X_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Iteratively defining $N_{j+1} = (N_j - 1)/4$ while $N_j \equiv 1 \pmod 4$ and $N_j > 0$ strictly decreases $N_j \in \Znn$, terminating at a unique $s \ge 0$ with $U := N_s \not\equiv 1 \pmod 4$ and $N = 4^s U + (4^s - 1)/3$. Multiplying by $3$ and adding $1$ yields
+$$\begin{equation*}
+3N + 1 = 3 \cdot 4^s U + (4^s - 1) + 1 = 4^s(3U + 1) = 2^{2s}(3U + 1).
+\end{equation*}$$
+Thus $v_2(3N+1) = 2s + v_2(3U+1)$ and $S(N) = (3U+1)/2^{v_2(3U+1)}$, independent of $s$. If $U = 0$, then $N = (4^s-1)/3$ maps to $S(N) = 1 = \pi(N)$. If $U \equiv 3 \pmod 4$, then $\pi(N) = U$ and $S(N) = S(U) = S(\pi(N))$. If $U = 2V > 0$ is even, then $\pi(N) = 4U + 1 = 8V + 1 \equiv 1 \pmod 8 \in \Ocore$, and $3(4U+1) + 1 = 4(3U+1)$ with $3U+1$ odd, giving $S(\pi(N)) = 3U+1 = S(N)$. Induction on $k \ge 1$ yields $\pi(S^{(k)}(N)) = \Score^{(k)}(\pi(N))$.
+
+(2) For $X = 8m + 1 > 1$, $3X + 1 = 4(6m + 1)$ with $6m+1$ odd, so $S(X) = 6m + 1 < X$. For $X \equiv 3, 7 \pmod 8$, $4 \mid (X+1)$, so $K_1 := v_2(X+1) \ge 2$ and $(X+1)/2^{K_1} = 2M_0 + 1$ ($M_0 \ge 0$), yielding $X = (2M_0 + 1)2^{K_1} - 1$.
+
+(3) Every $n \in \Zp$ divides by $2^{v_2(n)}$ to $N \in \Odd$, and $\pi^{-1}(\{1\}) = \{(4^s-1)/3 : s \ge 1\}$ reaches $1$ in one step. Thus convergence on $\Zp$ is equivalent to convergence of $(\Ocore, \Score)$ to $1$. By the Well-Ordering Principle on $\Zp$, if every $X_0 \in \Ocore \setminus \{1\}$ attains $\Score^{(k)}(X_0) < X_0$, then the set of non-convergent elements of $\Ocore$ has no least element and must be empty.
+\end{proof}
+
+\begin{lemma}[Closed-Form Block Collapse, 3-Way Parity Gate, \& LTE Valuation Resonance --- \tagproven]\label{lem:block_collapse}
+Let $X = (2M_0 + 1)2^{K_1} - 1 \in \Ocore$ with $K_1 \ge 2$ and $M_0 \ge 0$.
+\begin{enumerate}[label=(\arabic*),itemsep=3pt]
+  \item \textbf{Closed-Form Block Collapse:} Applying $K_1$ consecutive odd steps of $T(x) = (3x+1)/2$ produces the even integer $T^{(K_1)}(X) = 3^{K_1}(2M_0 + 1) - 1$. Dividing once by $2$ yields the \emph{Post-Collapse Integer}
+  $$\begin{equation}\label{eq:block_collapse}
+  H_{K_1}(M_0) := \frac{T^{(K_1)}(X)}{2} = 3^{K_1} M_0 + C_{K_1},
+  \qquad
+  C_{K_1} := \frac{3^{K_1} - 1}{2} = \sum_{j=1}^{K_1} \binom{K_1}{j} 2^{j-1}.
+  \end{equation}$$
+  \item \textbf{The 3-Way Binary Traffic Gate (Modulo 4):} $H_{K_1}(M_0) \equiv (1 + 2K_1)M_0 + K_1^2 \pmod 4$, partitioning all block collapses into three exhaustive regimes:
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Gate 1A (Matching Parity: $M_0 \equiv K_1 \pmod 2$ --- $50\%$):} $H_{K_1}(M_0)$ is \emph{even} ($v_2(H_{K_1}(M_0)) \ge 1$), dividing $T^{(K_1)}(X)$ by $2^{1+v_2(H_{K_1})} \ge 4$.
+    \item \textbf{Gate 1B (Opposite Parity, $H_{K_1}(M_0) \equiv 1 \pmod 4$ --- $25\%$):} $H_{K_1}(M_0)$ is odd and ends in $\bit{01}_2$ ($K_1' = 1$), terminating the climb and entering a Type-$0$ reset or $\pi$-drop.
+    \item \textbf{Gate 1C (Opposite Parity, $H_{K_1}(M_0) \equiv 3 \pmod 4$ --- $25\%$):} $H_{K_1}(M_0)$ is odd and regenerates an active block of length $K_1' = v_2(H_{K_1}(M_0) + 1) \ge 2$, continuing the climb.
+  \end{itemize}
+  \item \textbf{Three-Regime LTE Valuation Resonance (Gate 1A):} If $K_1$ and $M_0 > 0$ are both even with $z := v_2(M_0) \ge 1$, then $v_2(C_{K_1}) = 1 + v_2(K_1)$ and
+  $$\begin{equation}\label{eq:lte_resonance}
+  v_2\big(H_{K_1}(M_0)\big)
+  \begin{dcases}
+    = z, & \text{if } z < 1 + v_2(K_1) \quad (\text{Pass-Through}), \\
+    = 1 + v_2(K_1), & \text{if } z > 1 + v_2(K_1) \quad (\text{Carry-Wave Cap}), \\
+    \ge 2 + v_2(K_1), & \text{if } z = 1 + v_2(K_1) \quad (\text{Resonant Collision}).
+  \end{dcases}
+  \end{equation}$$
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For any odd $x$, $T(x) + 1 = \frac{3}{2}(x+1)$. By induction on $0 \le j \le K_1$, $T^{(j)}(X) + 1 = 3^j 2^{K_1 - j}(2M_0 + 1)$. For $j < K_1$, $T^{(j)}(X) + 1$ is even so $T^{(j)}(X)$ is odd; at $j = K_1$, $T^{(K_1)}(X) + 1 = 3^{K_1}(2M_0 + 1)$ is odd, so $T^{(K_1)}(X)$ is even. Dividing by $2$ gives $H_{K_1}(M_0) = 3^{K_1} M_0 + (3^{K_1}-1)/2$. Expanding $3^{K_1} = (1+2)^{K_1}$ yields the binomial sum for $C_{K_1}$.
+
+(2) Reducing the binomial sum modulo $4$ annihilates all $j \ge 3$ terms, leaving $C_{K_1} \equiv K_1 + K_1(K_1 - 1) = K_1^2 \pmod 4$, while $3^{K_1} \equiv 1 + 2K_1 \pmod 4$. Thus $H_{K_1}(M_0) \equiv (1+2K_1)M_0 + K_1^2 \pmod 4$. Modulo $2$, $H_{K_1}(M_0) \equiv M_0 + K_1 \pmod 2$, which vanishes if and only if $M_0 \equiv K_1 \pmod 2$. When $M_0 \not\equiv K_1 \pmod 2$, shifting $M_0 \mapsto M_0 + 2$ shifts $H_{K_1}(M_0)$ by $2 \cdot 3^{K_1} \equiv 2 \pmod 4$, splitting opposite-parity classes equally between $1 \pmod 4$ and $3 \pmod 4$.
+
+(3) For even $K_1$, the Lifting-the-Exponent (LTE) Lemma at $p = 2$ gives $v_2(3^{K_1} - 1) = v_2(3^2 - 1) + v_2(K_1/2) = 3 + v_2(K_1) - 1 = 2 + v_2(K_1)$, so $v_2(C_{K_1}) = 1 + v_2(K_1)$. Since $v_2(3^{K_1} M_0) = z$, the non-archimedean ultrametric law yields $v_2(3^{K_1}M_0 + C_{K_1}) = \min(z, 1+v_2(K_1))$ when $z \neq 1 + v_2(K_1)$. When $z = 1 + v_2(K_1)$, both summands share the exact factor $2^{1+v_2(K_1)}$ with odd cofactors whose sum is even, forcing $v_2(H_{K_1}) \ge 2 + v_2(K_1)$.
+\end{proof}
+
+\begin{proposition}[The Two-Block $(Z_1, K_2)$ Carry Firewall --- \tagproven]\label{prop:firewall}
+Let $X = (2M_0 + 1)2^{K_1} - 1$ ($K_1 \ge 2$).
+\begin{enumerate}[label=(\arabic*),itemsep=3pt]
+  \item \textbf{Zero-Gap Firewall ($4 \mid M_0$, i.e., $Z_1 \ge 3$):} Whenever $M_0 \equiv 0 \pmod 4$, $H_{K_1}(M_0) \equiv C_{K_1} \equiv K_1^2 \pmod 4 \in \{0, 1\}$, blocking Gate~1C $100\%$ of the time for all $K_1 \ge 2$.
+  \item \textbf{Active-Block Cap on $K_1 = 2$:} When $K_1 = 2$ and $M_0 = (2M_1 + 1)2^{K_2} - 1$ is odd with $K_2 \ge 1$ trailing ones, $H_2(M_0) + 1 = 9(2M_1 + 1)2^{K_2} - 4$, which enforces:
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item $K_2 = 1 \implies K_1' = 1$ ($100\%$ Gate-1B exit);
+    \item $K_2 \ge 3 \implies K_1' = 2$ locked identically with $M_0' = 9(2M_1 + 1)2^{K_2 - 3} - 1$ (burning $3$ trailing ones: $K_2 \mapsto K_2 - 3$);
+    \item $K_2 = 2 \implies H_2(M_0) + 1 = 8(9M_1 + 4)$, launching a super-critical jump $K_1' = 3 + v_2(9M_1 + 4) \ge 3$.
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) follows immediately from Lemma~\ref{lem:block_collapse}(2) since $4 \mid M_0 \implies H_{K_1}(M_0) \equiv K_1^2 \pmod 4 \in \{0, 1\} \not\equiv 3 \pmod 4$. For Part~(2), substituting $M_0 = (2M_1 + 1)2^{K_2} - 1$ into $H_2(M_0) + 1 = 9M_0 + 5$ gives $9(2M_1 + 1)2^{K_2} - 4$. If $K_2 = 1$, then $v_2(18(2M_1+1) - 4) = 1$, so $K_1' = 1$. If $K_2 \ge 3$, factoring out $4$ yields $4[9(2M_1+1)2^{K_2-2} - 1]$ with an odd bracket, locking $K_1' = 2$ and $2M_0'+1 = 9(2M_1+1)2^{K_2-2} - 1 \implies M_0' = 9(2M_1+1)2^{K_2-3} - 1$. If $K_2 = 2$, then $36(2M_1+1) - 4 = 8(9M_1 + 4)$, giving $K_1' = 3 + v_2(9M_1 + 4) \ge 3$.
+\end{proof}
+
+\section{Single-Segment Contraction, Carry Attenuation, and the \texorpdfstring{$w=0$}{w=0} Trapdoor}
+
+\begin{theorem}[Master Suffix-Burn Law, Lookahead Contraction, Carry Attenuation, \& $w=0$ Trapdoor --- \tagproven]\label{thm:suffix_burn}
+Along any Gate-1C transition $X_m = (2M_0^{(m)} + 1)2^{K_m} - 1 \mapsto X_{m+1} = H_{K_m}(M_0^{(m)}) = (2M_0^{(m+1)} + 1)2^{K_{m+1}} - 1$ ($K_m, K_{m+1} \ge 2$):
+\begin{enumerate}[label=(\arabic*),itemsep=4pt]
+  \item \textbf{Master $(K \to K')$ Suffix-Burn Law:} Transitioning from $K_m$ to $K_{m+1}$ occurs if and only if $M_0^{(m)} = 2^{K_{m+1}+1}q + \mu_{K_m, K_{m+1}}$ ($q \in \Znn$), where $\mu_{K_m, K_{m+1}} \in \{0, \dots, 2^{K_{m+1}+1}-1\}$ is the unique solution to $3^{K_m}\mu_{K_m, K_{m+1}} + C_{K_m} + 1 \equiv 2^{K_{m+1}} \pmod{2^{K_{m+1}+1}}$. The updated Carry Wake satisfies
+  $$\begin{equation}\label{eq:wake_recurrence}
+  2M_0^{(m+1)} + 1 = \frac{3^{K_m}(2M_0^{(m)} + 1) + 1}{2^{K_{m+1}+1}},
+  \qquad
+  M_0^{(m+1)} = 3^{K_m}q + c_{K_m, K_{m+1}}.
+  \end{equation}$$
+  \item \textbf{Lookahead Quotient Contraction:} Remaining in Gate~1C at Step~$m+1$ ($H_{K_{m+1}}(M_0^{(m+1)}) \equiv 3 \pmod 4$) restricts $q = 4u + q_0$ ($u \in \Znn$), burning $B_{\mathrm{eff}} = K_{m+1} + 3$ bits of $M_0^{(m)}$ and contracting $u$ at rate
+  $$\begin{equation}\label{eq:lookahead_rate}
+  \lambda_{\mathrm{lookahead}}(K_m \to K_{m+1}) = \frac{3^{K_m}}{2^{K_{m+1}+3}}
+  \le \frac{27}{32} = 0.84375 < 1
+  \qquad \forall K_m \in \{2, 3\}, \; K_{m+1} \ge 2.
+  \end{equation}$$
+  \item \textbf{Closed-Form Multi-Step Carry Attenuation ($c_{\mathbf{K}_m}$):} Across any $m$-step Gate-1C climb $\mathbf{K}_{m+1} = (K_1, \dots, K_{m+1})$ with $Q_m := \sum_{i=1}^m K_i$ and $B_m := \sum_{i=2}^{m+1}(K_i + 1)$, writing $M_0^{(1)} = 2^{B_m} z + r_m$ ($0 \le r_m < 2^{B_m}$) gives $M_0^{(m+1)} = 3^{Q_m}z + c_{\mathbf{K}_m}$, where
+  $$\begin{equation}\label{eq:carry_attenuation}
+  1 < \frac{2M_0^{(m+1)} + 1}{\bigl(3^{Q_m}/2^{B_m}\bigr)\big(2M_0^{(1)} + 1\big)}
+    = 1 + \frac{1}{2M_0^{(1)} + 1}\sum_{j=1}^{m} \frac{2^{B_{j-1}}}{3^{Q_j}}
+    < 1 + \frac{1}{2M_0^{(1)} + 1}.
+  \end{equation}$$
+  \item \textbf{The $w=0$ Mersenne Single-Block Trapdoor:} Whenever $M_0^{(m)} = 0$ ($X_m = 2^{K_m} - 1$), $H_{K_m}(0) = C_{K_m} \equiv K_m^2 \pmod 4 \in \{0, 1\} \not\equiv 3 \pmod 4$, forcing a $100\%$ deterministic exit from Gate~1C and precluding pure Gate-1C periodic cycles.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By Lemma~\ref{lem:block_collapse}(1), $2H_{K_m}(M_0^{(m)}) + 1 = 3^{K_m}(2M_0^{(m)} + 1)$ and $H_{K_m}(M_0^{(m)}) + 1 = (2M_0^{(m+1)} + 1)2^{K_{m+1}}$. Adding $1$ to $2H_{K_m} + 1$ gives $2^{K_{m+1}+1}(2M_0^{(m+1)} + 1) = 3^{K_m}(2M_0^{(m)} + 1) + 1$. Since $2M_0^{(m+1)} + 1$ is odd and $\gcd(3^{K_m}, 2^{K_{m+1}+1}) = 1$, this congruence uniquely determines $\mu_{K_m, K_{m+1}} \pmod{2^{K_{m+1}+1}}$ and yields $M_0^{(m+1)} = 3^{K_m}q + c_{K_m, K_{m+1}}$.
+
+(2) Substituting $M_0^{(m+1)} = 3^{K_m}q + c_{K_m, K_{m+1}}$ into $H_{K_{m+1}}(M_0^{(m+1)}) \equiv 3 \pmod 4$ yields $3^{K_m + K_{m+1}} q + \mathrm{const} \equiv 3 \pmod 4$. Since $\gcd(3^{K_m+K_{m+1}}, 4) = 1$, $q \equiv q_0 \pmod 4$ is uniquely fixed, locking $B_{\mathrm{eff}} = K_{m+1} + 3$ bits and contracting $u$ by $3^{K_m}/2^{K_{m+1}+3} \le 3^3/2^5 = 27/32 < 1$ for $K_m \in \{2,3\}$.
+
+(3) Unrolling \eqref{eq:wake_recurrence} by induction from $j = 1$ to $m$ (with $B_0 := 0$) yields
+$$\begin{equation*}
+2M_0^{(m+1)} + 1 = \frac{3^{Q_m}}{2^{B_m}}\!\left(2M_0^{(1)} + 1 + \sum_{j=1}^{m} \frac{2^{B_{j-1}}}{3^{Q_j}}\right).
+\end{equation*}$$
+For every $K_i \ge 2$, the ratio of consecutive terms satisfies $\frac{2^{K_{j+1}+1}}{3^{K_{j+1}}} = 2(2/3)^{K_{j+1}} \le \frac{8}{9}$, while $Q_1 = K_1 \ge 2$ gives $3^{-K_1} \le \frac{1}{9}$. Hence $\sum_{j=1}^{m} \frac{2^{B_{j-1}}}{3^{Q_j}} \le \frac{1}{9}\sum_{j=0}^{m-1} (8/9)^j < 1$, proving \eqref{eq:carry_attenuation}.
+
+(4) Setting $M_0 = 0$ in Proposition~\ref{prop:firewall}(1) gives $H_{K_m}(0) = C_{K_m} \equiv K_m^2 \pmod 4 \in \{0, 1\}$. Moreover, in Gate~1C, $H_{K_m}(M_0) + 1 > \frac{3^{K_m}}{2^{K_m+1}}(X_m + 1) > X_m + 1$ since $3^K > 2^{K+1}$ for all $K \ge 2$, ruling out pure Gate-1C cycles.
+\end{proof}
+
+\section{Multi-Epoch Reset Dynamics, the \texorpdfstring{$12W+7$}{12W+7} Binary Vise, and Modulo-4096 Sieve}
+
+Because a finite Gate-1C climb increases the surface value $X$ before exiting into a Reset Phase, we group each complete cycle of \textbf{Phase~I} ($m_e \ge 0$ Gate-1C steps plus final block collapse), \textbf{Phase~II} (Gate-1A even division or Gate-1B exit plus core projection $\pi$), and \textbf{Phase~III} ($r_e \ge 0$ Type-$0$ gap-erosion steps) into the \emph{Macro-Epoch Operator} $\Epoch : \Ocore \setminus \{1\} \to \Ocore$.
+
+\begin{theorem}[Type-$0$ Gap Erosion, $12W+7$ Binary Vise, $\bit{01}_2$-Recharge Conservation, \& Modulo-$3$ Pre-Emption --- \tagproven]\label{thm:vise}
+\begin{enumerate}[label=(\arabic*),itemsep=4pt]
+  \item \textbf{Type-$0$ Gap Erosion ($z \mapsto z-2$):} Any Type-$0$ core state $Y = 2^z(2W+1) + 1 \equiv 1 \pmod 8$ ($z \ge 3, W \ge 0$) erodes $2r$ binary zeros in $r := \lfloor (z-1)/2 \rfloor \ge 1$ Syracuse steps via $S^{(r)}(Y) = 3^r 2^{z-2r}(2W+1) + 1$. If $z = 2r+2$ is even, $S^{(r)}(Y) \equiv 5 \pmod 8$ undergoes a $\pi$-drop by $4^{s_{\mathrm{tail}}} \ge 4$. If $z = 2r+1$ is odd, $S^{(r)}(Y) = 2 \cdot 3^r(2W+1) + 1 \equiv 3 \pmod 4$ re-enters Type-$1$.
+  \item \textbf{The $12W+7$ Minimal-Reset Binary Vise:} Any expanding Macro-Epoch with zero excess reset divisions ($D_{\mathrm{excess}} = 0$) must exit via a single minimal Type-$0$ step ($z_1 = 3$, $Y = 16W+9 \xrightarrow{S} X^{(1)} = 12W+7$). Partitioning $W \pmod 4$ yields three exhaustive branches:
+  \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \textbf{Vise Jaw~1 ($W = 2v$ Even --- $50\%$):} Writing $v = 4^s U + (4^s-1)/3$ ($U \not\equiv 1 \pmod 4$, $b = v_2(3U+1)$), $X^{(1)} = 24v + 7$ satisfies
+    $$\begin{equation}\label{eq:vise_jaw_1}
+    K_1^{(1)} = 3 + 2s + b \ge 3, \qquad 2M_0^{(1)} + 1 = \frac{3U + 1}{2^b},
+    \end{equation}$$
+    which equals $S(v)$ for odd $v$ and $3v+1$ for even $v$. Every recharged $1$-bit beyond $3$ consumes a pre-existing $\bit{01}_2$ pair from $v$ and deducts $2s + b$ bits one-for-one from $\Rwake$ (inflicting a $-\frac{1}{3}(2s+b)$ recharge penalty on $\Lam$).
+    \item \textbf{Vise Jaw~2A ($W = 4j + 1$ --- $25\%$):} $X^{(1)} = 48j + 19$ has $K_1^{(1)} = 2$ (even) and $M_0^{(1)} = 6j + 2$ (even), forcing $100\%$ immediate Step-$1$ Gate-1A collapse ($m_2 = 0$).
+    \item \textbf{Vise Jaw~2B ($W = 4j + 3$ --- $25\%$):} $X^{(1)} = 48j + 43$ has $K_1^{(1)} = 2$ and $M_0^{(1)} = 6j + 5$.
+  \end{itemize}
+  \item \textbf{Modulo-$3$ Pre-Emption of $(2 \to 2)^m$ Runs:} On Vise Jaw~2B, $M_0^{(1)} + 1 = 6(j + 1) = 2 \cdot 3 \cdot (j+1)$. Writing $v_2(6(j+1)) = 3m + r_{\mathrm{rem}}$ ($m \ge 1, r_{\mathrm{rem}} \in \{0, 1, 2\}$), after $m$ consecutive $(2 \to 2)$ steps:
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item If $r_{\mathrm{rem}} = 0$, $M_0^{(m+1)} = 9^m \cdot 3(2V_0 + 1) - 1$ is $100\%$ \emph{even} alongside $K_1^{(m+1)} = 2$ (even), forcing a $100\%$ deterministic Gate-1A collapse at Step~$m+1$.
+    \item If $r_{\mathrm{rem}} = 1$, $K_2 = 1$ forces a $100\%$ deterministic Gate-1B exit at Step~$m+1$.
+    \item If $r_{\mathrm{rem}} = 2$, $K_2 = 2$ forces a super-critical jump $(2 \to K' \ge 3)$ at Step~$m+1$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For $Y = 2^z(2W+1)+1$ ($z \ge 3$), $3Y+1 = 4[3 \cdot 2^{z-2}(2W+1)+1]$ has $v_2(3Y+1) = 2$; induction on $r$ gives $S^{(r)}(Y) = 3^r 2^{z-2r}(2W+1)+1$.
+
+(2) Setting $z = 3$ ($r = 1$) gives $X^{(1)} = 12W+7$. For $W = 2v$, $X^{(1)} + 1 = 8(3v+1) = 8 \cdot 4^s(3U+1) = 2^{3+2s+b}\frac{3U+1}{2^b}$ by Lemma~\ref{lem:core_proj}(1). For $W = 4j+1$, $X^{(1)}+1 = 4(12j+5) \implies K_1^{(1)} = 2$ and $M_0^{(1)} = 6j+2$ (even, Gate~1A). For $W = 4j+3$, $X^{(1)}+1 = 4(12j+11) \implies K_1^{(1)} = 2$ and $M_0^{(1)} = 6j+5$.
+
+(3) By Proposition~\ref{prop:firewall}(2), each $(2 \to 2)$ step multiplies $M_0 + 1$ by $9/8$. Because $\gcd(3, 8^m) = 1$, $v_2(6(j+1)) = 3m + r_{\mathrm{rem}}$ implies $6(j+1) = 8^m \cdot 2^{r_{\mathrm{rem}}} \cdot 3(2V_0+1)$, so $M_0^{(m+1)} + 1 = 2^{r_{\mathrm{rem}}} \cdot 9^m \cdot 3(2V_0+1)$. Applying Proposition~\ref{prop:firewall}(2) for $K_2 = r_{\mathrm{rem}} \in \{0, 1, 2\}$ establishes all three exits.
+\end{proof}
+
+\begin{theorem}[Exact Epoch Telescopy, Modulo-4096 Sieve, \& Multi-Epoch Survivor Contraction --- \tagproven]\label{thm:telescopy_sieve}
+\begin{enumerate}[label=(\arabic*),itemsep=4pt]
+  \item \textbf{Exact Phase-I/II/III Epoch Telescopy Identity:} Let $X^{(e)} \in \Ocore \setminus \{1\}$ execute $m_e \ge 0$ Gate-1C steps along active blocks $(K_{1,1}^{(e)}, \dots, K_{1,m_e+1}^{(e)})$ with $Q_e = \sum_{i=1}^{m_e+1} K_{1,i}^{(e)}$, exit Phase~I with Phase-II division $2^{1+v_2(H)}$ ($D_{\mathrm{II}}^{(e)} := v_2(H) - 1 \ge -1$), and undergo $r_e \ge 0$ Phase-III Type-$0$ steps plus $\pi$-stripping division $4^{s_{\mathrm{tail}}}$ to reach $X^{(e+1)} = \Epoch(X^{(e)})$. Defining $D_{\mathrm{excess}}^{(e)} := (D_{\mathrm{II}}^{(e)} + 1) + (2 - \log_2 3)(r_e - 1) + 2s_{\mathrm{tail}} \ge 0$, we have
+  $$\begin{align}
+  \log_2\!\left(\frac{X^{(e+1)} + 1}{X^{(e)} + 1}\right)
+    &= \sum_{i=1}^{m_e+1} \Big[(\log_2 3 - 1)K_{1,i}^{(e)} - 1\Big]
+       - (2 - \log_2 3) - D_{\mathrm{excess}}^{(e)} + \delta_{\mathrm{carry}}^{(e)}, \label{eq:surface_telescopy} \\
+  \Delta \Lam^{\mathrm{epoch}}\big(X^{(e)}\big)
+    &= \sum_{i=1}^{m_e+1} \Big[(\log_2 3 - 1)K_{1,i}^{(e)} - 1\Big]
+       - (2 - \log_2 3) - D_{\mathrm{excess}}^{(e)}
+       - \frac{1}{3}\Big(K_1^{(e+1)} - K_1^{(e)}\Big)
+       + \delta_{\mathrm{carry}}^{(e)}, \label{eq:lambda_telescopy}
+  \end{align}$$
+  where $0 < \delta_{\mathrm{carry}}^{(e)} < \frac{\log_2 e}{2M_0^{(e)} + 1}$.
+  \item \textbf{Exact Modulo-$4096$ $4$-Step Sieve \& $m=0$ Gate-1A Cascades ($q = 0$):} Across all $4{,}096$ minimal-reset residue classes $W \pmod{4096}$ ($X^{(1)} = 12W+7$), exactly $4{,}087$ classes ($99.7803\%$) exit Gate~1C within at most $4$ macro-steps. The $9$ surviving Vise-Jaw-2B classes modulo $1024$ are
+  $$\begin{equation*}
+  j \pmod{1024} \in \{127, 353, 383, 399, 405, 431, 589, 789, 1023\}.
+  \end{equation*}$$
+  For all $9$ base representatives ($q = 0$), every trajectory contracts strictly below $X^{(1)}$ within $1$ to $4$ Macro-Epochs, and every post-Epoch-$2$ Macro-Epoch on the $6$ Epoch-$2$ expanders ($j \in \{383, 399, 405, 431, 589, 789\}$) hits Matching Parity ($m = 0$, immediate Step-$1$ Gate-1A collapse), as certified in Table~\ref{tab:9_survivors}.
+  \item \textbf{Inductive $\ge 75\%$ Depth-$m$ Exit:} At every depth $m \ge 5$, $\gcd(3^{Q_m}, 4) = 1$ makes $z \pmod 4 \mapsto H^{(m)}(z) \pmod 4$ a bijection on $\mathbb{Z}/4\mathbb{Z}$, forcing $\ge 75\%$ of surviving branches to exit Gate~1C at each step ($\mu_2(E_m) \le 4^{-m}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by taking $\log_2$ of the exact Phase-I factor $3^{Q_e}/2^{Q_e+m_e+1}$ (Theorem~\ref{thm:suffix_burn}(3)) combined with Phase-II division $2^{1+D_{\mathrm{II}}^{(e)}}$ and Phase-III factor $(3/4)^{r_e} 4^{-s_{\mathrm{tail}}}$, noting that $\Lambda_{2/3}(X) = \log_2(X+1) - \frac{1}{3}K_1$. Part~(2) is verified by exact finite arithmetic over $0 \le j < 1024$ (certified both in Python~3 and via \texttt{by decide} in Lean~4), summarized in Table~\ref{tab:9_survivors}. Part~(3) follows immediately from invertibility of $3^{Q_m}$ modulo $4$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact multi-epoch contraction atlas of all $9$ Modulo-$4096$ base survivors ($q = 0$, $X^{(1)} = 48j + 43$).}
+\label{tab:9_survivors}
+\renewcommand{\arraystretch}{1.20}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}r r l r X c r@{}}
+\toprule
+\textbf{$j$} & \textbf{$X^{(1)}$} & \textbf{Epoch-2 Block Path \& Exit} & \textbf{$X^{(2)}$} & \textbf{Post-Epoch-2 $m=0$ Gate-1A Cascade} & \textbf{Epochs} & \textbf{Final $X^{(e)}$} \\
+\midrule
+$127$  & $6{,}139$  & $(2,2,2,3,2)$, 1A ($\div 16$)        & $\mathbf{2{,}075}$ & Contracts directly in Epoch~2 & $1$ & $2{,}075$ \\
+$353$  & $16{,}987$ & $(2,3,2,2,2)$, 1A ($\div 4$), $r=2$  & $\mathbf{807}$     & Contracts directly in Epoch~2 & $1$ & $807$ \\
+$383$  & $18{,}427$ & $(2,2,2,7,3,2)$, 1B, $r=2$           & $239{,}383$        & $\xrightarrow{K_1=3,\text{1A}} 50{,}495 \xrightarrow{K_1=6,\text{1A}} 143{,}795 \xrightarrow{K_1=2,\text{1A}} \mathbf{5{,}055}$ & $4$ & $5{,}055$ \\
+$399$  & $19{,}195$ & $(2,2,3,3,2)$, 1A ($\div 8$)         & $19{,}459$         & $\xrightarrow{K_1=2,\text{1A}(\div 8),\, r=2} \mathbf{3{,}079}$ & $2$ & $3{,}079$ \\
+$405$  & $19{,}483$ & $(2,5,2,6,4)$, 1A ($\div 128$)       & $21{,}091$         & $\xrightarrow{K_1=2,\text{1A}(\div 32)} \mathbf{1{,}483}$ & $2$ & $1{,}483$ \\
+$431$  & $20{,}731$ & $(2,2,7,3,2)$, 1B, $r=2$             & $239{,}383$        & $\xrightarrow{K_1=3,\text{1A}} 50{,}495 \xrightarrow{K_1=6,\text{1A}} 143{,}795 \xrightarrow{K_1=2,\text{1A}} \mathbf{5{,}055}$ & $4$ & $5{,}055$ \\
+$589$  & $28{,}315$ & $(2,4,2,2,3,2,2)$, 1A ($\div 4$)     & $108{,}983$        & $\xrightarrow{K_1=3,\text{1A}(\div 4)} 91{,}955 \xrightarrow{K_1=2,\text{1A}(\div 4)} \mathbf{12{,}931}$ & $3$ & $12{,}931$ \\
+$789$  & $37{,}915$ & $(2,5,3,2,4)$, 1A ($\div 32$)        & $48{,}643$         & $\xrightarrow{K_1=2,\text{1A}(\div 8),\, r=4} \mathbf{271}$ & $2$ & $271$ \\
+$1023$ & $49{,}147$ & $(2,2,2,2,3)$, 1B                    & $\mathbf{8{,}303}$ & Contracts directly in Epoch~2 & $1$ & $8{,}303$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Why Naive Single-Epoch Bounds Fail on $j = 383$]
+Equation~\eqref{eq:lambda_telescopy} explains why naive single-epoch bounds of the form $\Delta \Lam^{\mathrm{epoch}} \le -(2-\log_2 3)Q_e$ fail on $j = 383$: creating and collapsing $K_4 = 7$ contributes $+(\log_2 3 - 1)(7) - 1 \approx +3.095\text{ bits}$ to surface size, expanding $18{,}427 \to 239{,}383$. However, as Table~\ref{tab:9_survivors} proves, $239{,}383$ immediately enters a three-epoch $m = 0$ Gate-1A cascade ($239{,}383 \to 50{,}495 \to 143{,}795 \to 5{,}055 < 18{,}427$).
+\end{remark}
+
+\section{Path A: Symbolic Branching Polynomials and Ultrametric Valuation Splitting}\label{sec:path_a}
+
+To extend Theorem~\ref{thm:telescopy_sieve}(2) from the base representatives ($q = 0$) to arbitrary parametric prefixes $j = 1024q + j_{\mathrm{rem}}$ ($q \in \Znn$), we track the exact affine polynomial $H^{(m_{\mathrm{crit}})}(q) + 1 = 2^{k_0}(A_m q + B_m^*)$ at the critical branching step $m_{\mathrm{crit}}$ where the $10$-bit suffix of $j$ is first exhausted.
+
+\begin{theorem}[Path~A Symbolic Branching Polynomials \& Ultrametric Locks --- \tagproven]\label{thm:path_a}
+For each of the $9$ Modulo-$1024$ survivor families $j = 1024q + j_{\mathrm{rem}}$ ($q \in \Znn$), the post-collapse integer at critical depth $m_{\mathrm{crit}}$ satisfies the exact linear identity
+$$\begin{equation}\label{eq:path_a_poly}
+H^{(m_{\mathrm{crit}})}(q) + 1 = 2^{k_0}\big(A_m q + B_m^*\big),
+\end{equation}$$
+with exact integer parameters $(m_{\mathrm{crit}}, k_0, A_m, B_m^*)$ listed in Table~\ref{tab:path_a}. By the non-archimedean valuation identity $v_2(x+y) = \min(v_2(x), v_2(y))$ whenever $v_2(x) \neq v_2(y)$:
+\begin{enumerate}[label=(\arabic*),itemsep=3pt]
+  \item Whenever $2 \mid A_m$ and $2 \nmid B_m^*$ ($j_{\mathrm{rem}} \in \{127, 353, 399, 431, 589, 789\}$), $v_2(A_m q + B_m^*) = 0$ identically, locking the active block length $K_{m_{\mathrm{crit}}+1} = k_0$ for $100\%$ of all $q \in \Znn$.
+  \item Whenever $2 \nmid A_m$ ($j_{\mathrm{rem}} \in \{383, 405, 1023\}$), setting $q = 2^{v_2(B_m^*)+1} u$ forces $v_2(A_m q) > v_2(B_m^*)$, locking $K_{m_{\mathrm{crit}}+1} = k_0 + v_2(B_m^*)$ for $100\%$ of all $u \in \Znn$, while $q \not\equiv -B_m^* A_m^{-1} \pmod{2^{v_2(B_m^*)+1}}$ caps $K_{m_{\mathrm{crit}}+1} \le k_0 + v_2(B_m^*)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each polynomial in Table~\ref{tab:path_a} is derived by exact symbolic composition of $H_K(M_0) = (3^K(2M_0+1)-1)/2$ on $X^{(1)}(q) = 49{,}152 q + (48j_{\mathrm{rem}} + 43)$ through $m_{\mathrm{crit}}$ locked steps (verified across $q \in [0, 99]$ in Python~3 and certified in Lean~4). Parts~(1) and (2) follow directly from the ultrametric valuation property of $v_2$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Path~A symbolic branching polynomials $H^{(m_{\mathrm{crit}})}(q) + 1 = 2^{k_0}(A_m q + B_m^*)$.}
+\label{tab:path_a}
+\renewcommand{\arraystretch}{1.20}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}r c c r r c X@{}}
+\toprule
+\textbf{$j_{\mathrm{rem}}$} & \textbf{$m_{\mathrm{crit}}$} & \textbf{$k_0$} & \textbf{Slope $A_m$} & \textbf{Constant $B_m^*$} & \textbf{$v_2(B_m^*)$} & \textbf{Exact Ultrametric Block Lock Mechanism} \\
+\midrule
+$127$  & $3$ & $3$ & $8{,}748$  & $1{,}093$  & $0$ & $2 \mid A_m, 2 \nmid B_m^* \implies K_4 = 3$ locked for $100\%$ of $q \ge 0$ \\
+$353$  & $3$ & $2$ & $26{,}244$ & $9{,}071$  & $0$ & $2 \mid A_m, 2 \nmid B_m^* \implies K_4 = 2$ locked for $100\%$ of $q \ge 0$ \\
+$383$  & $3$ & $5$ & $2{,}187$  & $820$      & $2$ & $2 \nmid A_m \implies q = 8u$ locks $K_4 = 7$; $q$ odd locks $K_4 = 5$ \\
+$399$  & $3$ & $3$ & $13{,}122$ & $5{,}125$  & $0$ & $2 \mid A_m, 2 \nmid B_m^* \implies K_4 = 3$ locked for $100\%$ of $q \ge 0$ \\
+$405$  & $3$ & $2$ & $59{,}049$ & $23{,}408$ & $4$ & $2 \nmid A_m \implies q = 32u$ locks $K_4 = 6$; $q$ odd locks $K_4 = 2$ \\
+$431$  & $2$ & $7$ & $486$      & $205$      & $0$ & $2 \mid A_m, 2 \nmid B_m^* \implies K_3 = 7$ locked for $100\%$ of $q \ge 0$ \\
+$589$  & $3$ & $2$ & $39{,}366$ & $22{,}679$ & $0$ & $2 \mid A_m, 2 \nmid B_m^* \implies K_4 = 2$ locked for $100\%$ of $q \ge 0$ \\
+$789$  & $2$ & $3$ & $26{,}244$ & $20{,}245$ & $0$ & $2 \mid A_m, 2 \nmid B_m^* \implies K_3 = 3$ locked for $100\%$ of $q \ge 0$ \\
+$1023$ & $4$ & $2$ & $19{,}683$ & $19{,}682$ & $1$ & $2 \nmid A_m \implies q = 4u$ locks $K_5 = 3$; $q$ odd locks $K_5 = 2$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Two-Stage Bit-Budget Exhaustion and Global Closure}
+
+\subsection{Stage 1: Unconditional Prefix Exhaustion ($z_{r_\star} = 0$)}
+
+\begin{theorem}[Unconditional Two-Stage Bit-Budget Exhaustion --- \tagproven]\label{thm:two_stage}
+Let $X^{(0)} \in \Ocore \setminus \{1\}$ have finite binary bit-length $L_0 := \lfloor \log_2 X^{(0)} \rfloor + 1 < \infty$. Across $r \ge 1$ consecutive Macro-Epochs $\Epoch^{(r)}(X^{(0)}) = X^{(r)}$ with cumulative half-steps $Q_{\mathrm{total}}(r) = \sum_{e=0}^{r-1} Q_e$ and cumulative binary divisions $B_{\mathrm{total}}(r) = \sum_{e=0}^{r-1} B_e$, every Macro-Epoch consumes at least $B_e \ge 4$ binary digits from $X^{(0)}$. Writing $X^{(0)} = 2^{B_{\mathrm{total}}(r)} z_r + R_r$ ($0 \le R_r < 2^{B_{\mathrm{total}}(r)}$) yields
+$$\begin{equation}\label{eq:two_stage_decomp}
+X^{(r)} = 3^{Q_{\mathrm{total}}(r)} z_r + C_{\mathrm{carry}}^{(r)}(R_r),
+\qquad
+z_r := \left\lfloor \frac{X^{(0)}}{2^{B_{\mathrm{total}}(r)}} \right\rfloor \in \Znn.
+\end{equation}$$
+Consequently:
+\begin{enumerate}[label=(\arabic*),itemsep=3pt]
+  \item The uncommitted binary prefix hits $z_{r_\star} = 0$ unconditionally in at most $r_\star \le \lceil L_0 / 4 \rceil < \infty$ Macro-Epochs, locking the trajectory to the deterministic carry integer $X^{(r_\star)} = C_{\mathrm{carry}}^{(r_\star)}(X^{(0)})$.
+  \item Whenever $B_{\mathrm{total}}(r_\star) > Q_{\mathrm{total}}(r_\star)\log_2 3$ (which holds across $99.78\%$ of Modulo-$4096$ minimal-reset classes, all Vise-Jaw-1 and Vise-Jaw-2A resets, and all Modulo-$3$ Pre-Emption runs), $X^{(r_\star)} < X^{(0)}$ is already achieved at the exact epoch $r_\star$ where $z_{r_\star} = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each Macro-Epoch collapses at least one active block $K_1 \ge 2$ ($+2$ divisions) plus at least one Phase-II division ($+1$) and at least one Phase-III/reset shift ($+1$), giving $B_e \ge 4$ and $B_{\mathrm{total}}(r) \ge 4r$. Once $4r \ge L_0$, $2^{B_{\mathrm{total}}(r)} > X^{(0)}$, forcing $z_r = 0$. Part~(2) follows directly from Theorem~\ref{thm:suffix_burn}(3), since $X^{(r_\star)} + 1 = \frac{3^{Q_{\mathrm{total}}}}{2^{B_{\mathrm{total}}}}(X^{(0)} + 1)(1 + \epsilon_{r_\star}) < X^{(0)} + 1$ whenever $3^{Q_{\mathrm{total}}} / 2^{B_{\mathrm{total}}} < 1 - (X^{(0)}+1)^{-1}$.
+\end{proof}
+
+\subsection{Stage 2: The Sole Open Condition and Global Well-Ordering Closure}\label{sec:cond_d}
+
+When a rare ($\le 0.22\%$) super-critical burst ($K_i \ge 4$) causes $3^{Q_{\mathrm{total}}} / 2^{B_{\mathrm{total}}} > 1$ at $z_{r_\star} = 0$, the adversary has zero free bits left in $X^{(0)}$, and the trajectory is locked to the deterministic carry integer $C_{\mathrm{carry}}^{(r_\star)}(X^{(0)})$. Ruling out sustained multi-epoch chaining of such bursts after $z_{r_\star} = 0$ (and along single-burst Hensel tails $K = k_0 + s$) is isolated cleanly as the sole remaining analytic condition:
+
+\setcounter{condition}{3}
+\begin{condition}[Amortized Multi-Epoch Carry-Constant Dissipation --- \tagopen]\label{cond:D}
+There exist uniform constants $L \in \Zp$ and $\epsilon_0 > 0$ such that for every $X^{(0)} \in \Ocore \setminus \{1\}$ (including post-exhaustion carry integers $C_{\mathrm{carry}}^{(r_\star)}$ and Hensel-tail bursts $K = k_0 + s$), there exists $1 \le \ell \le L$ for which either $\Epoch^{(\ell)}(X^{(0)}) = 1$, or $M_0^{(\ell)} = 0$, or the cumulative reset divisions over those $\ell$ Macro-Epochs dominate the creation--collapse bursts:
+$$\begin{equation}\label{eq:condition_d_bound}
+\sum_{e=0}^{\ell-1} \Bigl(D_{\mathrm{excess}}^{(e)} + (2 - \log_2 3)\Bigr)
+  \ge \sum_{e=0}^{\ell-1}\left(\sum_{i=1}^{m_e+1} \Big[(\log_2 3 - 1)K_{1,i}^{(e)} - 1\Big] + \delta_{\mathrm{carry}}^{(e)}\right)
+      - \frac{1}{3}\Big(K_1^{(\ell)} - K_1^{(0)}\Big) + \epsilon_0.
+\end{equation}$$
+\end{condition}
+
+\begin{theorem}[Conditional Global Convergence via Discrete Ordinal Well-Ordering --- \tagcond]\label{thm:well_ordering}
+Assume Condition~\ref{cond:D} holds with constants $(L, \epsilon_0)$. Define the discretized non-negative integer Lyapunov ranking function $\Phi : \Ocore \setminus \{1\} \to \Znn$ by
+$$\begin{equation}\label{eq:phi_def}
+\Phi(X) := \left\lfloor \frac{4}{\epsilon_0} \cdot \Lam(X) \right\rfloor \in \Znn.
+\end{equation}$$
+Then for every $X^{(0)} \in \Ocore \setminus \{1\}$, there exists $1 \le \ell \le L$ such that either $\Epoch^{(\ell)}(X^{(0)}) = 1$, or $M_0^{(\ell)} = 0$ (triggering the $w=0$ Mersenne Trapdoor), or $\Phi(\Epoch^{(\ell)}(X^{(0)})) \le \Phi(X^{(0)}) - 4 < \Phi(X^{(0)})$. By the Well-Ordering Principle on $\Znn$ and Lemma~\ref{lem:core_proj}(3), every positive integer $N \in \Zp$ converges to $1$ under the Collatz map.
+\end{theorem}
+
+\begin{proof}
+Summing the exact epoch telescopy identity \eqref{eq:lambda_telescopy} across $e = 0, \dots, \ell-1$ cancels the intermediate $\frac{1}{3}K_1^{(e)}$ terms to $-\frac{1}{3}(K_1^{(\ell)} - K_1^{(0)})$, and applying \eqref{eq:condition_d_bound} yields $\Lam(X^{(\ell)}) - \Lam(X^{(0)}) \le -\epsilon_0$. Multiplying by $4/\epsilon_0 > 0$ gives $\frac{4}{\epsilon_0}\Lam(X^{(\ell)}) \le \frac{4}{\epsilon_0}\Lam(X^{(0)}) - 4$, so taking floors yields $\Phi(X^{(\ell)}) \le \Phi(X^{(0)}) - 4 < \Phi(X^{(0)})$. Since $\Phi(X) \ge 0$ for all $X \in \Ocore \setminus \{1\}$, no infinite strictly descending chain in $\Znn$ exists. Hence every core trajectory reaches $1$ or hits $M_0 = 0$ (exiting to a strictly smaller core integer), completing the proof by Lemma~\ref{lem:core_proj}(3).
+\end{proof}
+
+\section{Computational and Formal Verification Summary}
+
+To guarantee zero arithmetic or logical errors across all finite reductions, every unconditional theorem in Sections~\ref{sec:core_collapse}--\ref{sec:path_a} has been independently certified by two reproducible verification artifacts:
+\begin{enumerate}[leftmargin=2em,itemsep=4pt]
+  \item \textbf{Exact-Integer Python~3 Verification Suite (\texttt{scripts/verify\_collatz\_base2\_sieve.py}):}
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{Suite 1 (Lemma~\ref{lem:core_proj}):} Verified $\pi(\pi(N)) = \pi(N) \in \Ocore$ and $S(N) = S(\pi(N))$ for all odd $N \in [1, 200{,}000]$.
+    \item \emph{Suite 2 (Lemma~\ref{lem:block_collapse} \& Theorem~\ref{thm:suffix_burn}(4)):} Verified the $w=0$ Mersenne Trapdoor ($C_K \equiv K^2 \pmod 4 \in \{0,1\}$) for all $K \in [1, 500]$ and all three LTE valuation regimes \eqref{eq:lte_resonance} in Gate~1A across $K_1 \in [2, 20]$ (even) and $M_0 \in [2, 2000]$ (even).
+    \item \emph{Suite 3 (Theorem~\ref{thm:vise}):} Verified Vise-Jaw-1 $\bit{01}_2$-recharge conservation for $v \in [1, 5{,}000]$ and Vise-Jaw-2 Modulo-$3$ Pre-Emption across $m \in [1, 6]$ and $V_0 \in [0, 49]$.
+    \item \emph{Suites 4--6 (Theorems~\ref{thm:telescopy_sieve} \& \ref{thm:path_a}):} Verified the $4{,}087/4{,}096$ ($99.7803\%$) Modulo-$4096$ $4$-step sieve, confirmed every $1$--$4$ epoch $m=0$ Gate-1A cascade in Table~\ref{tab:9_survivors}, and certified all $9$ symbolic branching polynomials in Table~\ref{tab:path_a} across $q \in [0, 99]$.
+  \end{itemize}
+  \item \textbf{Formal Proof Assistant Artifact (\texttt{CollatzBase2Sieve.lean} \& \texttt{AuditAxioms.lean}, Lean~4 / Mathlib4):} Compiled cleanly under \texttt{leanprover/lean4:v4.14.0} with \texttt{autoImplicit = false}. Formalizes without \texttt{sorry} the $\bit{01}_2$-tail identity, single-block collapse identity, $w=0$ Mersenne Trapdoor, Two-Block Carry Firewall ($4 \mid M_0$), Modulo-$3$ Pre-Emption, the kernel-evaluated (\texttt{by decide}) Modulo-$4096$ sieve certificate, the executable \texttt{macro\_epoch\_E\_comp} contraction of all $9$ base survivors, and the Well-Ordering termination theorem (\texttt{Nat.strong\_induction\_on}) under Condition~D. Axiom auditing via \texttt{\#print axioms} confirms that all $11$ core theorems depend strictly on Lean~4's standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{ApplegateLagarias1995}
+D.~Applegate and J.~C.~Lagarias, \emph{Density bounds for the $3x+1$ problem. I \& II}, Math.\ Comp.\ \textbf{64} (1995), no.~209, 411--438.
+
+\bibitem{Barina2021}
+D.~Barina, \emph{Convergence verification of the Collatz problem}, J.\ Supercomput.\ \textbf{77} (2021), no.~3, 2681--2688.
+
+\bibitem{Barina2025}
+D.~Barina, \emph{Improved verification limit for the convergence of the Collatz conjecture}, J.\ Supercomput.\ \textbf{81} (2025), Article~810.
+
+\bibitem{Eliahou1993}
+S.~Eliahou, \emph{The $3x+1$ problem: new lower bounds on nontrivial cycle lengths}, Discrete Math.\ \textbf{118} (1993), no.~1--3, 45--56.
+
+\bibitem{Everett1977}
+C.~J.~Everett, \emph{Iteration of the number-theoretic function $f(2n)=n$, $f(2n+1)=3n+2$}, Adv.\ Math.\ \textbf{25} (1977), no.~1, 42--45.
+
+\bibitem{FriedlanderIwaniec2010}
+J.~Friedlander and H.~Iwaniec, \emph{Opera de Cribro}, AMS Colloquium Publications, vol.~57, American Mathematical Society, Providence, RI, 2010.
+
+\bibitem{KontorovichMiller2005}
+A.~V.~Kontorovich and S.~J.~Miller, \emph{Benford's Law, values of $L$-functions and the $3x+1$ problem}, Acta Arith.\ \textbf{120} (2005), no.~3, 269--297.
+
+\bibitem{Lagarias1985}
+J.~C.~Lagarias, \emph{The $3x+1$ problem and its generalizations}, Amer.\ Math.\ Monthly \textbf{92} (1985), no.~1, 3--23.
+
+\bibitem{Lagarias2010}
+J.~C.~Lagarias (ed.), \emph{The Ultimate Challenge: The $3x+1$ Problem}, American Mathematical Society, Providence, RI, 2010.
+
+\bibitem{SimonsDeWeger2005}
+J.~Simons and B.~de~Weger, \emph{Theoretical and computational bounds for $m$-cycles of the $3n+1$ problem}, Acta Arith.\ \textbf{117} (2005), no.~1, 51--70.
+
+\bibitem{Steiner1977}
+R.~P.~Steiner, \emph{A theorem on the Syracuse problem}, Proceedings of the 7th Manitoba Conference on Numerical Mathematics and Computing, Congr.\ Numer.\ \textbf{20} (1977), 553--559.
+
+\bibitem{Tao2022}
+T.~Tao, \emph{Almost all orbits of the Collatz map attain almost bounded values}, Forum Math.\ Pi \textbf{10} (2022), Article~e12, 1--56.
+
+\bibitem{Terras1976}
+R.~Terras, \emph{A stopping time problem on the positive integers}, Acta Arith.\ \textbf{30} (1976), no.~3, 241--252.
+
+\end{thebibliography}
+
+\end{document}

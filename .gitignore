@@ -1,0 +1,95 @@
+# ==============================================================================
+# .gitignore for collatz-base2-carry-wake
+# ==============================================================================
+# Tracked repository files (kept in Git):
+#   .github/workflows/verify.yml
+#   CollatzBase2Sieve.lean, AuditAxioms.lean
+#   lakefile.toml, lake-manifest.json, lean-toolchain
+#   scripts/verify_collatz_base2_sieve.py
+#   paper/collatz_base2_paper.tex
+#   logs/lean_verification_log.txt
+#   LICENSE-CODE, LICENSE-PAPER, README.md, .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Lean 4 & Mathlib4 Build Artifacts / Caches
+# ------------------------------------------------------------------------------
+/.lake/
+/build/
+*.olean
+*.ilean
+*.trace
+*.hash
+*.ir
+*.setup.json
+*.c
+*.o
+lake-manifest.json.bak
+
+# ------------------------------------------------------------------------------
+# 2. Python Bytecode, Caches, & Virtual Environments
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# ------------------------------------------------------------------------------
+# 3. LaTeX Auxiliary & Compiler Artifacts (paper/)
+# ------------------------------------------------------------------------------
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ilg
+*.ind
+*.thm
+*.dvi
+*.ps
+
+# Protect archived verification logs inside logs/ from the *.log rule above
+!logs/
+!logs/*.txt
+!logs/*.log
+
+# Uncomment the next line if you prefer NOT to track compiled PDFs in Git:
+# paper/*.pdf
+
+# ------------------------------------------------------------------------------
+# 4. arXiv / Zenodo Submission Archives (keep local bundles out of Git)
+# ------------------------------------------------------------------------------
+*.zip
+*.tar.gz
+
+# ------------------------------------------------------------------------------
+# 5. Windows, macOS, & Editor Clutter
+# ------------------------------------------------------------------------------
+Thumbs.db
+desktop.ini
+*.lnk
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
