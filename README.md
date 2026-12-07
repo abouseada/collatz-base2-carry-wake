@@ -19,7 +19,7 @@
 * **Video Walkthrough:** [`learn/media/collatz_proof_walkthrough.mp4`](learn/media/collatz_proof_walkthrough.mp4)
 * **Infographic Posters:** [High-Level (PNG)](learn/media/infographic_high_level.png) &bull; [Detailed (PNG)](learn/media/infographic_detailed.png)
 * **Slide Presentations:** [High-Level (PDF)](learn/media/collatz_slides_high_level.pdf) &bull; [Detailed (PDF)](learn/media/collatz_slides_detailed.pdf)
-* **Interactive Browser Lab:** [Test Any Number Live](learn/index.html)
+* **Interactive Browser Lab:** [Test Any Number Live](https://abouseada.github.io/collatz-base2-carry-wake/learn/)
 ---
 
 ## 1. Overview & Scope Honesty
