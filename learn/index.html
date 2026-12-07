@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Two-Tank Binary Rocket Engine: Interactive Collatz Lab</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: #131d2f;
+      --panel-bg: #090e1a;
+      --border-color: #26354d;
+      --border-subtle: #1d293e;
+      --focus-ring: #38bdf8;
+      --tank1-color: #fbbf24;
+      --tank1-bg: rgba(245, 158, 11, 0.16);
+      --tank2-color: #38bdf8;
+      --tank2-bg: rgba(56, 189, 248, 0.16);
+      --valve-color: #f87171;
+      --even-color: #34d399;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --gate-1a: #34d399;
+      --gate-1b: #60a5fa;
+      --gate-1c: #fbbf24;
+      --radius-md: 8px;
+      --radius-sm: 5px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Lock to single viewport on desktop screens tall enough for the expanded trajectory panel */
+    @media (min-width: 1040px) and (min-height: 740px) {
+      html, body {
+        height: 100vh;
+        overflow: hidden;
+      }
+      .app-shell {
+        height: 100vh;
+      }
+    }
+
+    /* WCAG 2.2 AA Skip Navigation & Focus Indicators */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 6px;
+      z-index: 999;
+      background: #0284c7;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 6px 12px 8px;
+      gap: 6px;
+    }
+
+    /* Row 1: Compact Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 5px 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-block p {
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .kbd-hint kbd {
+      font-family: var(--font-mono);
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-size: 0.66rem;
+    }
+
+    .header-pill {
+      font-size: 0.69rem;
+      font-family: var(--font-mono);
+      color: #bae6fd;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    /* Row 2: Action Controls + Toggle Switch + Presets */
+    .control-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+    }
+
+    .control-row-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .controls-left label.input-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    input[type="number"] {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      color: #ffffff;
+      padding: 4px 8px;
+      min-height: 30px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      width: 112px;
+    }
+
+    select.speed-select {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 4px 6px;
+      min-height: 30px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.action-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+      padding: 4px 11px;
+      min-height: 30px;
+      min-width: 28px;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, opacity 0.14s ease;
+    }
+
+    button.action-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    button.action-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    button.btn-secondary {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    button.btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .input-error {
+      font-size: 0.71rem;
+      color: #fca5a5;
+      font-weight: 600;
+      min-height: 1em;
+    }
+
+    /* Mode Toggle Switch + Subtext */
+    .mode-switch-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      max-width: 560px;
+    }
+
+    .mode-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      padding: 3px 9px;
+      min-height: 30px;
+      border-radius: 6px;
+    }
+
+    .switch-btn-label {
+      background: none;
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 3px;
+      min-height: 24px;
+      transition: color 0.14s ease;
+    }
+
+    .switch-btn-label.active-mode {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #2563eb;
+      border: 1px solid #60a5fa;
+      transition: 0.18s ease;
+      border-radius: 22px;
+      pointer-events: none;
+    }
+
+    .toggle-slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      transition: 0.18s ease;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: #d97706;
+      border-color: #fbbf24;
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+    .toggle-switch input:focus-visible + .toggle-slider {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .mode-subtext {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    /* Curated Presets Strip */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .presets-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 3px;
+    }
+
+    .chip {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      color: #bae6fd;
+      padding: 2px 8px;
+      min-height: 25px;
+      border-radius: var(--radius-sm);
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: #60a5fa;
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Row 3: Two-Column Main Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 8px;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .col-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 7px 11px;
+    }
+
+    .section-header {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Left Top: Stacked Live Trajectory & Log2(X) Altitude Curve (Expanded Real Estate) */
+    .sequence-card {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .traj-meta-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .traj-pill {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 1px 7px;
+      color: #bae6fd;
+    }
+
+    .trajectory-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sparkline-box {
+      position: relative;
+      width: 100%;
+      height: 94px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      overflow: hidden;
+    }
+
+    .sparkline-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sparkline-axis-label {
+      position: absolute;
+      left: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      background: rgba(9, 14, 26, 0.78);
+      padding: 0 4px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .sparkline-axis-top {
+      top: 4px;
+    }
+
+    .sparkline-axis-bottom {
+      bottom: 3px;
+    }
+
+    .sequence-strip {
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--text-main);
+      height: 74px;
+      overflow-y: auto;
+      word-break: break-word;
+      line-height: 1.46;
+    }
+
+    .seq-current {
+      color: #38bdf8;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    /* Left Middle: Proof Step Banner + 6-Stage Progress Rail */
+    .proof-step-banner {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.2), rgba(15, 23, 42, 0.94));
+      border-left: 4px solid #38bdf8;
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .proof-rail {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .rail-step {
+      font-size: 0.63rem;
+      font-family: var(--font-mono);
+      text-align: center;
+      padding: 2px 3px;
+      border-radius: 3px;
+      background: rgba(9, 14, 26, 0.72);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-step.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .proof-step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proof-step-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #38bdf8;
+    }
+
+    .proof-thm-ref {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .proof-step-desc {
+      font-size: 0.75rem;
+      color: var(--text-main);
+      line-height: 1.32;
+    }
+
+    /* Left Lower-Middle: 4-Column KPI Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .metric-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 5px 9px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 56px;
+    }
+
+    .metric-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-sub {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 2px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-1a { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+    .badge-1b { background: rgba(96, 165, 250, 0.2); color: #93c5fd; border: 1px solid #60a5fa; }
+    .badge-1c { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+    .badge-root { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border: 1px solid #c084fc; }
+
+    /* Left Bottom: Binary Register Anatomy Card (Fills Remaining Height Flush with Right Column) */
+    .register-card {
+      flex: 1;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .engine-display {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 6px 9px;
+      background: var(--panel-bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bit-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: flex-start;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 44px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    /* Non-color tags (T2 / V / T1 / ÷2) + distinct borders satisfy WCAG 1.4.1 */
+    .bit-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 31px;
+      height: 42px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      line-height: 1.05;
+    }
+
+    .bit-role {
+      font-size: 0.49rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      opacity: 0.92;
+    }
+
+    .bit-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .bit-idx {
+      font-size: 0.49rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .bit-tank2 {
+      background: var(--tank2-bg);
+      color: var(--tank2-color);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+    }
+
+    .bit-valve {
+      background: rgba(239, 68, 68, 0.22);
+      color: var(--valve-color);
+      border: 2px solid rgba(248, 113, 113, 0.85);
+      animation: pulse 2.2s infinite;
+    }
+
+    .bit-valve-ghost {
+      background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      border: 1.5px dashed rgba(248, 113, 113, 0.75);
+    }
+
+    .bit-tank1 {
+      background: var(--tank1-bg);
+      color: var(--tank1-color);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      border-bottom-width: 3px;
+    }
+
+    .bit-even {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--even-color);
+      border: 1px dotted rgba(52, 211, 153, 0.75);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.68; }
+    }
+
+    .anatomy-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .anatomy-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .formula-readout {
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      font-size: 0.72rem;
+    }
+
+    .ratio-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.67rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .tank-ratio-bar {
+      display: flex;
+      height: 8px;
+      width: 136px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1e293b;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+    }
+
+    .ratio-seg-t2 { background: var(--tank2-color); transition: width 0.18s ease; }
+    .ratio-seg-v  { background: var(--valve-color); width: 6px; flex-shrink: 0; }
+    .ratio-seg-t1 { background: var(--tank1-color); transition: width 0.18s ease; }
+    .ratio-seg-ev { background: var(--even-color); transition: width 0.18s ease; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 3px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    /* Right Column: Full-Height Dedicated Flight Telemetry & Proof Step Log */
+    .telemetry-card {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .log-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      min-height: 24px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+      border-color: #475569;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .log-count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    .log-container {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+
+    .log-row {
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-row:hover {
+      background: #142036;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .proof-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090e1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    /* Reduced Motion Preference (WCAG 2.2 AA SC 2.3.3) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .proof-rail {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 1039px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .control-row-main {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .mode-switch-group {
+        align-items: flex-start;
+        max-width: 100%;
+      }
+      .mode-subtext {
+        text-align: left;
+      }
+      .log-container {
+        max-height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<a href="#mainWorkspace" class="skip-link">Skip to interactive simulator workspace</a>
+
+<div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<div class="app-shell">
+  <!-- Row 1: Compact Header -->
+  <header class="top-bar">
+    <div class="brand-block">
+      <h1>The Two-Tank Binary Rocket Engine</h1>
+      <p>Interactive Collatz (3n+1) Carry-Wake Simulator &amp; Proof Step Inspector</p>
+    </div>
+    <div class="header-meta">
+      <span class="kbd-hint" aria-label="Keyboard shortcuts: S to step, A to auto run, R to reset">
+        Shortcuts: <kbd>S</kbd> Step &middot; <kbd>A</kbd> Auto &middot; <kbd>R</kbd> Reset
+      </span>
+      <span class="header-pill">Lean 4 &amp; Base-2 Verified Architecture</span>
+    </div>
+  </header>
+
+  <!-- Row 2: Action Controls + Mode Toggle + Curated Presets -->
+  <section class="control-bar" aria-label="Simulation Controls">
+    <div class="control-row-main">
+      <div class="controls-left">
+        <label class="input-label" for="inputNumber">Start (X):</label>
+        <input type="number" id="inputNumber" min="1" step="1" value="7" aria-describedby="inputError">
+        <button id="btnStep" class="action-btn" type="button" title="Execute 1 step (Shortcut: S)">Burn 1 Step</button>
+        <button id="btnAuto" class="action-btn btn-secondary" type="button" aria-pressed="false" title="Toggle Auto Run (Shortcut: A)">Auto Run</button>
+        <label for="speedSelect" class="sr-only">Auto Run Speed</label>
+        <select id="speedSelect" class="speed-select" aria-label="Auto Run Speed" title="Auto Run Step Interval">
+          <option value="550">Slow (0.55s)</option>
+          <option value="300" selected>Normal (0.30s)</option>
+          <option value="110">Fast (0.11s)</option>
+        </select>
+        <button id="btnReset" class="action-btn btn-secondary" type="button" title="Reset to starting integer (Shortcut: R)">Reset</button>
+        <span id="inputError" class="input-error" role="alert"></span>
+      </div>
+
+      <div class="mode-switch-group">
+        <div class="mode-switch-wrap">
+          <button id="lblStandard" class="switch-btn-label active-mode" type="button">Standard (3n+1 / &divide;2)</button>
+          <span class="toggle-switch">
+            <input type="checkbox" id="modeToggleSwitch" role="switch" aria-checked="false" aria-label="Toggle Accelerated Core Proof Mode">
+            <span class="toggle-slider"></span>
+          </span>
+          <button id="lblAccelerated" class="switch-btn-label" type="button">Accelerated Core (H<sub>K&#8321;</sub> &amp; &pi;)</button>
+        </div>
+        <div class="mode-subtext" id="modeDescription">
+          Standard Mode shows every elementary step (3n+1 if odd, n/2 if even) while tracking Tank 1 &amp; Tank 2.
+        </div>
+      </div>
+    </div>
+
+    <div class="presets" role="group" aria-label="Curated Flight Log Presets">
+      <span class="presets-label">Curated Flight Logs:</span>
+      <button class="chip" data-val="7" aria-pressed="true" type="button">7 (16-Step Test)</button>
+      <button class="chip" data-val="35" aria-pressed="false" type="button">35 (Step 2: Gate 1A)</button>
+      <button class="chip" data-val="11" aria-pressed="false" type="button">11 (Step 2: Gate 1B)</button>
+      <button class="chip" data-val="15" aria-pressed="false" type="button">15 (Step 4: M&#8320;=0)</button>
+      <button class="chip" data-val="27" aria-pressed="false" type="button">27 (111-Step Spike)</button>
+      <button class="chip" data-val="181" aria-pressed="false" type="button">181 (Step 1: 01-Tail)</button>
+      <button class="chip" data-val="187" aria-pressed="false" type="button">187 (Step 5: Mod-3)</button>
+      <button class="chip" data-val="12283" aria-pressed="false" type="button">12,283 (Step 3: Burn)</button>
+      <button class="chip" data-val="19195" aria-pressed="false" type="button">19,195 (Step 6: Surv.)</button>
+    </div>
+  </section>
+
+  <!-- Row 3: Main Two-Column Workspace -->
+  <main id="mainWorkspace" class="workspace-grid">
+    <!-- Left Column: [1] Stacked Altitude Graph + Sequence Numbers -> [2] Proof Step Banner -> [3] KPIs -> [4] Binary Register -->
+    <div class="col-panel">
+      <!-- 1. Live Trajectory & Log2(X) Altitude Curve (Graph Stacked Above Sequence Numbers) -->
+      <section class="card sequence-card" aria-labelledby="trajHeading">
+        <div class="section-header">
+          <span id="trajHeading">Live Trajectory &amp; Log&#8322;(X) Altitude Curve</span>
+          <div class="traj-meta-group">
+            <span id="peakXBadge" class="traj-pill">Peak X: 7</span>
+            <span id="stepCountBadge">Step: 0 | X = 7 (111&#8322;)</span>
+          </div>
+        </div>
+        <div class="trajectory-body">
+          <div id="sparklineBox" class="sparkline-box">
+            <span id="sparkTopLabel" class="sparkline-axis-label sparkline-axis-top">Peak log&#8322;: 2.81</span>
+            <span class="sparkline-axis-label sparkline-axis-bottom">Ground: X = 1 (log&#8322; = 0)</span>
+            <svg id="altitudeSparkline" class="sparkline-svg" role="img" aria-label="Log base 2 altitude curve of the Collatz trajectory">
+              <title id="sparklineTitle">Trajectory altitude curve</title>
+              <defs>
+                <linearGradient id="altitudeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"></stop>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"></stop>
+                </linearGradient>
+              </defs>
+              <line id="sparkBaseline" x1="0" y1="42" x2="760" y2="42" stroke="#475569" stroke-dasharray="4,4" stroke-width="1"></line>
+              <polygon id="sparkArea" fill="url(#altitudeAreaGrad)" points=""></polygon>
+              <polyline id="sparkPolyline" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""></polyline>
+              <circle id="sparkPeakDot" cx="0" cy="0" r="3.5" fill="#f87171"></circle>
+              <circle id="sparkDot" cx="0" cy="0" r="4" fill="#fbbf24" stroke="#090e1a" stroke-width="1.2"></circle>
+            </svg>
+          </div>
+          <div id="sequenceStrip" class="sequence-strip" tabindex="0" aria-label="Trajectory sequence values">7</div>
+        </div>
+      </section>
+
+      <!-- 2. Proof Step Banner & 6-Stage Progress Rail -->
+      <section class="proof-step-banner" aria-labelledby="proofStepTitle">
+        <div class="proof-rail" role="list" aria-label="6-Stage Proof Progression">
+          <div class="rail-step" id="rail1" role="listitem">1. 01-Core &pi;</div>
+          <div class="rail-step" id="rail2" role="listitem">2. Mod-4 Gate</div>
+          <div class="rail-step" id="rail3" role="listitem">3. Suffix-Burn</div>
+          <div class="rail-step" id="rail4" role="listitem">4. w=0 / Type-0</div>
+          <div class="rail-step" id="rail5" role="listitem">5. Mod-3 Vise</div>
+          <div class="rail-step" id="rail6" role="listitem">6. Ground X=1</div>
+        </div>
+        <div class="proof-step-header">
+          <span class="proof-step-tag" id="proofStepTitle">Proof Step Inspector</span>
+          <span class="proof-thm-ref" id="proofTheoremRef">Ready to Launch</span>
+        </div>
+        <div class="proof-step-desc" id="proofStepExplanation">
+          Click "Burn 1 Step" or "Auto Run" to watch which step of the Base-2 Proof governs the current number.
+        </div>
+      </section>
+
+      <!-- 3. 4-Column KPI Strip -->
+      <section class="metrics-grid" aria-label="Two-Tank Telemetry KPIs">
+        <div class="metric-box">
+          <div class="metric-title">Tank 2: Reserve (M&#8320;)</div>
+          <div class="metric-value" style="color:var(--tank2-color);" id="valM0">0</div>
+          <div class="metric-sub" id="parityM0">Parity: EVEN</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">Tank 1: Booster (K&#8321;)</div>
+          <div class="metric-value" style="color:var(--tank1-color);" id="valK1">3</div>
+          <div class="metric-sub" id="parityK1">Parity: ODD</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">Active Gate / State</div>
+          <div id="gateBadge">
+            <span class="status-badge badge-root">-</span>
+          </div>
+          <div class="metric-sub" id="gateNote">-</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">Potential (&Lambda;<sub>2/3</sub>)</div>
+          <div class="metric-value" style="color:#c084fc;" id="valPotential">2.00</div>
+          <div class="metric-sub">log&#8322;(2M&#8320;+1) + (2/3)K&#8321;</div>
+        </div>
+      </section>
+
+      <!-- 4. Binary Register Anatomy Card -->
+      <section class="card register-card" aria-labelledby="regHeading">
+        <div class="section-header">
+          <span id="regHeading">Binary Register Anatomy: X = (2M&#8320; + 1)&middot;2<sup>K&#8321;</sup> &minus; 1 = [M&#8320;]&#8322; 0 [11...1]&#8322;</span>
+          <span id="currentStatusText" style="color:#38bdf8;">Engine Ready</span>
+        </div>
+
+        <div class="engine-display">
+          <div id="bitStrip" class="bit-strip" role="list" aria-label="Binary bit cells from most significant to least significant"></div>
+
+          <div class="anatomy-footer">
+            <div class="anatomy-summary-row">
+              <span id="formulaReadout" class="formula-readout">X = (2&middot;0 + 1)&middot;2&sup3; &minus; 1 = 7</span>
+              <div class="ratio-group">
+                <span id="bitCountSummary">3 bits</span>
+                <div class="tank-ratio-bar" role="img" aria-label="Proportional bit allocation bar across Tank 2, Valve, Tank 1, and trailing zeros">
+                  <div id="barTank2" class="ratio-seg-t2" style="width:0%;"></div>
+                  <div class="ratio-seg-v"></div>
+                  <div id="barTank1" class="ratio-seg-t1" style="width:100%;"></div>
+                  <div id="barEven" class="ratio-seg-ev" style="width:0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend-bar" aria-label="Register cell legend">
+              <div class="legend-item"><span class="legend-swatch bit-tank2">T2</span>Tank 2: M&#8320; prefix</div>
+              <div class="legend-item"><span class="legend-swatch bit-valve" style="animation:none;">V</span>0-Valve (2<sup>K&#8321;</sup>)</div>
+              <div class="legend-item"><span class="legend-swatch bit-tank1">T1</span>Tank 1: K&#8321; ones</div>
+              <div class="legend-item"><span class="legend-swatch bit-even">&divide;2</span>Trailing 0s</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Dedicated Solely to Flight Telemetry & Proof Step Log (Newest First) -->
+    <div class="col-panel">
+      <section class="card telemetry-card" aria-labelledby="logHeading">
+        <div class="section-header">
+          <span id="logHeading">Flight Telemetry &amp; Proof Step Log (Newest First)</span>
+          <span id="logCountBadge" class="log-count-badge">1 entry</span>
+        </div>
+        <div class="log-toolbar" role="toolbar" aria-label="Telemetry log filter">
+          <div class="log-filter-group">
+            <span style="font-size:0.66rem; color:var(--text-muted); font-weight:700;">Show:</span>
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All Steps</button>
+            <button type="button" class="filter-btn" data-filter="odd" aria-pressed="false">Odd / Core Steps</button>
+            <button type="button" class="filter-btn" data-filter="crash" aria-pressed="false">Gate 1A / Trapdoor</button>
+          </div>
+          <span style="font-size:0.66rem; color:var(--text-muted);">Step &rarr; Proof Mechanism</span>
+        </div>
+        <div id="logContainer" class="log-container" tabindex="0" role="log" aria-live="off" aria-label="Step-by-step flight telemetry log"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  let currentX = 7n;
+  let initialX = 7n;
+  let peakX = 7n;
+  let stepCount = 0;
+  let autoTimer = null;
+  let simMode = "standard";
+  let logFilter = "all";
+  let trajectoryList = [7n];
+  let logEntries = [];
+
+  function v2Big(n) {
+    if (n <= 0n) return 0;
+    let c = 0;
+    while ((n & 1n) === 0n) {
+      n >>= 1n;
+      c++;
+    }
+    return c;
+  }
+
+  function log2Big(n) {
+    if (n <= 1n) return 0;
+    const s = n.toString(2);
+    const len = s.length;
+    if (len <= 52) return Math.log2(Number(n));
+    const topBits = Number(BigInt("0b" + s.slice(0, 52)));
+    return Math.log2(topBits) + (len - 52);
+  }
+
+  function strip01Big(n) {
+    let s = 0;
+    let u = n;
+    while (u > 1n && (u & 3n) === 1n) {
+      u = (u - 1n) / 4n;
+      s++;
+    }
+    return { s, u };
+  }
+
+  function corePiBig(n) {
+    if (n <= 1n) return 1n;
+    const { u } = strip01Big(n);
+    if (u === 0n) return 1n;
+    if ((u & 1n) === 1n) return u;
+    return 4n * u + 1n;
+  }
+
+  function decomposeBig(X) {
+    if ((X & 1n) === 0n) {
+      const z = v2Big(X);
+      const oddCore = X >> BigInt(z);
+      const dOdd = decomposeBig(oddCore);
+      return {
+        isEven: true,
+        trailingZeros: z,
+        oddCore: oddCore,
+        K1: dOdd.K1,
+        M0: dOdd.M0
+      };
+    }
+    const K1 = v2Big(X + 1n);
+    const oddPart = (X + 1n) >> BigInt(K1);
+    const M0 = (oddPart - 1n) >> 1n;
+    return {
+      isEven: false,
+      trailingZeros: 0,
+      oddCore: X,
+      K1: K1,
+      M0: M0
+    };
+  }
+
+  function calculateHBig(K1, M0) {
+    const pow3 = 3n ** BigInt(K1);
+    return (pow3 * (2n * M0 + 1n) - 1n) / 2n;
+  }
+
+  function computePotential(K1, M0) {
+    return log2Big(2n * M0 + 1n) + (2 / 3) * K1;
+  }
+
+  function classifyProofState(X) {
+    if (X === 1n) {
+      return {
+        railStage: 6,
+        badgeClass: "badge-root",
+        badgeText: "ROOT 1 REACHED",
+        note: "Well-Ordering Ground State (Theorem 7.2)",
+        stepTitle: "Proof Step 6: Universal Well-Ordering Termination",
+        thmRef: "Theorem 7.2 / Corollary 12.8",
+        explanation: "Ground state X = 1 reached. By the Well-Ordering Principle, once Tank 2 reserve bits exhaust, the trajectory cannot descend forever and must land at 1."
+      };
+    }
+
+    const d = decomposeBig(X);
+    if (d.isEven) {
+      return {
+        railStage: 2,
+        badgeClass: "badge-1a",
+        badgeText: `EVEN (\u00F72, z=${d.trailingZeros} zeros)`,
+        note: `Erasing ${d.trailingZeros} trailing zero(s) to odd core ${d.oddCore}.`,
+        stepTitle: "Base-2 Right-Shift Division (Even Contraction)",
+        thmRef: "Elementary Base-2 Shift (n \u21A6 n/2)",
+        explanation: `X = ${X} is EVEN and ends in ${d.trailingZeros} binary zero(s). Dividing by 2 erases the rightmost '0' bit, contracting toward odd core ${d.oddCore}.`
+      };
+    }
+
+    const { K1, M0 } = d;
+    const { s, u } = strip01Big(X);
+
+    if (K1 === 1) {
+      if ((X & 7n) === 1n) {
+        return {
+          railStage: 4,
+          badgeClass: "badge-1b",
+          badgeText: "TYPE-0 RESET (X \u2261 1 mod 8)",
+          note: "Erodes 2 zeros via Syracuse reset (3X+1)/4 < X.",
+          stepTitle: "Proof Step 4: Type-0 Gap Erosion (z \u21A6 z - 2)",
+          thmRef: "Theorem 5.1(1) / Lemma 3.1(3)",
+          explanation: `X = ${X} ends in '...001\u2082' (X \u2261 1 mod 8). With K\u2081 = 1, 3X+1 = ${3n * X + 1n} is divisible by 4, shrinking X directly to ${(3n * X + 1n) / 4n} < ${X}.`
+        };
+      }
+      return {
+        railStage: 1,
+        badgeClass: "badge-1b",
+        badgeText: `INERT 01-TAIL (s=${s} pairs)`,
+        note: `Strips ${s} trailing '01' pair(s) to core ${corePiBig(X)}.`,
+        stepTitle: "Proof Step 1: Universal 01\u2082-Pair Valuation & Core Projection (\u03C0)",
+        thmRef: "Lemma 3.1 (3N+1 = 4^s(3U+1))",
+        explanation: `X = ${X} ends in s = ${s} trailing '01\u2082' pair(s) above prefix U = ${u}. Since 3(4U+1)+1 = 4(3U+1), those '01' pairs divide out immediately.`
+      };
+    }
+
+    const H = calculateHBig(K1, M0);
+    const isMatch = (M0 & 1n) === (BigInt(K1) & 1n);
+
+    if (M0 === 0n) {
+      const gateStr = isMatch ? "Gate 1A (Even)" : "Gate 1B (Ends in 01\u2082)";
+      return {
+        railStage: 4,
+        badgeClass: isMatch ? "badge-1a" : "badge-1b",
+        badgeText: `w=0 TRAPDOOR (M\u2080=0, K\u2081=${K1})`,
+        note: `Pure Mersenne 2^${K1}-1 \u2794 H = ${H} (${gateStr}).`,
+        stepTitle: "Proof Step 4: The w=0 Empty-Tank Mersenne Trapdoor",
+        thmRef: "Theorem 4.1(4) (C_K \u2261 K\u00B2 \u2262 3 mod 4)",
+        explanation: `Tank 2 is EMPTY (M\u2080 = 0, X = 2^${K1} - 1 = ${X}). By Theorem 4.1(4), H_${K1}(0) = C_${K1} = ${H} \u2261 ${K1}\u00B2 (mod 4) \u2208 {0,1} \u2260 3, forcing 100% exit from climbing.`
+      };
+    }
+
+    const isMod3Preempt = (K1 === 2) && ((M0 + 1n) % 3n === 0n);
+
+    if (isMatch) {
+      return {
+        railStage: isMod3Preempt ? 5 : 2,
+        badgeClass: "badge-1a",
+        badgeText: "GATE 1A (MATCHING PARITY)",
+        note: `M\u2080 (${M0 % 2n === 0n ? "EVEN" : "ODD"}) = K\u2081 (${K1 % 2 === 0 ? "EVEN" : "ODD"}) \u2794 H = ${H} EVEN!`,
+        stepTitle: isMod3Preempt
+          ? "Proof Step 5: Modulo-3 Pre-Emption Triggers Gate 1A Crash"
+          : "Proof Step 2: Gate 1A Matching-Parity Crash",
+        thmRef: isMod3Preempt
+          ? "Theorem 5.1(3) (M\u2080+1 = 3\u00B7odd \u21D2 M\u2080 Even)"
+          : "Lemma 3.2(2) & LTE Valuation Resonance",
+        explanation: isMod3Preempt
+          ? `M\u2080 + 1 = ${M0 + 1n} retains its indestructible factor of 3 with zero remaining factors of 2, forcing M\u2080 = ${M0} EVEN alongside K\u2081 = 2 (EVEN) so H\u2082 = ${H} crashes EVEN.`
+          : `Tank 2 (M\u2080 = ${M0}) and Tank 1 (K\u2081 = ${K1}) share MATCHING PARITY. Burning ${K1} ones yields H_${K1}(${M0}) = ${H} (100% EVEN), dividing by 2^${1 + v2Big(H)}.`
+      };
+    }
+
+    if ((H & 3n) === 1n) {
+      return {
+        railStage: 2,
+        badgeClass: "badge-1b",
+        badgeText: "GATE 1B (EXITS CLIMB)",
+        note: `After burning K\u2081=${K1} ones, H = ${H} \u2261 1 (mod 4).`,
+        stepTitle: "Proof Step 2: Gate 1B Opposite-Parity Exit (H \u2261 1 mod 4)",
+        thmRef: "Lemma 3.2(2b) & Proposition 3.3",
+        explanation: `Burning K\u2081 = ${K1} trailing ones yields H_${K1}(${M0}) = ${H} \u2261 1 (mod 4), ending in '01\u2082' (K\u2081' = 1) and exiting the climb into Reset.`
+      };
+    }
+
+    const nextK1 = v2Big(H + 1n);
+    return {
+      railStage: isMod3Preempt ? 5 : 3,
+      badgeClass: "badge-1c",
+      badgeText: `GATE 1C (CLIMB: ${K1} \u2794 ${nextK1})`,
+      note: `Siphons ${nextK1 + 1} bits from Tank 2 to reach H = ${H}.`,
+      stepTitle: isMod3Preempt
+        ? "Proof Step 3 & 5: Sub-Critical (2 \u2794 2) Burn Under Modulo-3 Watch"
+        : "Proof Step 3: Gate 1C Suffix-Burn & Lookahead Contraction",
+      thmRef: "Theorem 4.1(1)-(2) (\u03BB_lookahead \u2264 27/32)",
+      explanation: `Burning K\u2081 = ${K1} ones yields H_${K1}(${M0}) = ${H} \u2261 3 (mod 4), reloading K\u2081' = ${nextK1} ones in Tank 1 while siphoning ${nextK1 + 1} bits from Tank 2.`
+    };
+  }
+
+  function renderSparkline() {
+    const svg = document.getElementById("altitudeSparkline");
+    const poly = document.getElementById("sparkPolyline");
+    const area = document.getElementById("sparkArea");
+    const dot = document.getElementById("sparkDot");
+    const peakDot = document.getElementById("sparkPeakDot");
+    const base = document.getElementById("sparkBaseline");
+    const topLbl = document.getElementById("sparkTopLabel");
+
+    const boxW = Math.max(svg.clientWidth || 760, 220);
+    const boxH = Math.max(svg.clientHeight || 84, 60);
+    svg.setAttribute("viewBox", `0 0 ${boxW} ${boxH}`);
+
+    const vals = trajectoryList.map(v => log2Big(v));
+    let peakIdx = 0;
+    for (let i = 1; i < vals.length; i++) {
+      if (vals[i] > vals[peakIdx]) peakIdx = i;
+    }
+
+    const maxV = Math.max(...vals, 1);
+    const minV = 0;
+    const range = Math.max(maxV - minV, 1);
+    const padX = 8;
+    const padTop = 9;
+    const padBot = 9;
+    const plotW = boxW - padX * 2;
+    const plotH = boxH - padTop - padBot;
+
+    topLbl.textContent = `Peak log\u2082(X): ${maxV.toFixed(2)} | Start log\u2082(X\u2080): ${log2Big(initialX).toFixed(2)}`;
+
+    const yFor = (val) => padTop + plotH - ((val - minV) / range) * plotH;
+    const bottomY = (padTop + plotH).toFixed(1);
+    const baseY = yFor(log2Big(initialX)).toFixed(1);
+    base.setAttribute("x1", padX.toString());
+    base.setAttribute("x2", (padX + plotW).toString());
+    base.setAttribute("y1", baseY);
+    base.setAttribute("y2", baseY);
+
+    if (vals.length === 1) {
+      const y = yFor(vals[0]).toFixed(1);
+      const xStart = padX.toFixed(1);
+      const xEnd = (padX + plotW).toFixed(1);
+      poly.setAttribute("points", `${xStart},${y} ${xEnd},${y}`);
+      area.setAttribute("points", `${xStart},${bottomY} ${xStart},${y} ${xEnd},${y} ${xEnd},${bottomY}`);
+      dot.setAttribute("cx", xEnd);
+      dot.setAttribute("cy", y);
+      peakDot.setAttribute("cx", xStart);
+      peakDot.setAttribute("cy", y);
+    } else {
+      const coords = vals.map((v, idx) => {
+        const x = padX + (idx / (vals.length - 1)) * plotW;
+        const y = yFor(v);
+        return { x, y };
+      });
+      const ptsStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      poly.setAttribute("points", ptsStr);
+
+      const firstX = coords[0].x.toFixed(1);
+      const lastC = coords[coords.length - 1];
+      area.setAttribute(
+        "points",
+        `${firstX},${bottomY} ${ptsStr} ${lastC.x.toFixed(1)},${bottomY}`
+      );
+
+      dot.setAttribute("cx", lastC.x.toFixed(1));
+      dot.setAttribute("cy", lastC.y.toFixed(1));
+
+      const pC = coords[peakIdx];
+      peakDot.setAttribute("cx", pC.x.toFixed(1));
+      peakDot.setAttribute("cy", pC.y.toFixed(1));
+    }
+
+    document.getElementById("sparklineTitle").textContent =
+      `Trajectory altitude from initial ${initialX.toString()} (peak ${peakX.toString()}) to current ${currentX.toString()} over ${stepCount} steps`;
+  }
+
+  function updateDisplay(announceSr = false) {
+    const d = decomposeBig(currentX);
+    const info = classifyProofState(currentX);
+    const binStr = currentX.toString(2);
+    const displayBin = binStr.length > 18 ? binStr.slice(0, 8) + "\u2026" + binStr.slice(-8) : binStr;
+
+    document.getElementById("stepCountBadge").textContent =
+      `Step: ${stepCount} | X = ${currentX.toLocaleString()} (${displayBin}\u2082)`;
+    document.getElementById("peakXBadge").textContent =
+      `Peak X: ${peakX.toLocaleString()}`;
+
+    for (let s = 1; s <= 6; s++) {
+      document.getElementById("rail" + s).classList.toggle("active", s === info.railStage);
+    }
+
+    if (d.isEven) {
+      document.getElementById("valM0").textContent = `${d.M0.toLocaleString()} (core ${d.oddCore})`;
+      document.getElementById("valK1").textContent = `0 (z=${d.trailingZeros})`;
+      document.getElementById("parityM0").textContent = `Core M\u2080: ${d.M0 % 2n === 0n ? "EVEN" : "ODD"}`;
+      document.getElementById("parityK1").textContent = `Core K\u2081: ${d.K1} (${d.K1 % 2 === 0 ? "EVEN" : "ODD"})`;
+      document.getElementById("formulaReadout").textContent =
+        `Even X = ${d.oddCore.toString()} \u00D7 2^${d.trailingZeros} = ${currentX.toString()}`;
+    } else {
+      document.getElementById("valM0").textContent = d.M0.toLocaleString();
+      document.getElementById("valK1").textContent = d.K1.toString();
+      document.getElementById("parityM0").textContent = `Parity: ${d.M0 % 2n === 0n ? "EVEN" : "ODD"}`;
+      document.getElementById("parityK1").textContent = `Parity: ${d.K1 % 2 === 0 ? "EVEN" : "ODD"}`;
+      document.getElementById("formulaReadout").textContent =
+        `X = (2\u00B7${d.M0.toString()} + 1)\u00B72^${d.K1} \u2212 1 = ${currentX.toString()}`;
+    }
+
+    document.getElementById("bitCountSummary").textContent = `${binStr.length} bits`;
+
+    const pot = (currentX === 1n) ? 0 : computePotential(d.K1, d.M0);
+    document.getElementById("valPotential").textContent = pot.toFixed(2);
+
+    document.getElementById("gateBadge").innerHTML =
+      `<span class="status-badge ${info.badgeClass}">${info.badgeText}</span>`;
+    document.getElementById("gateNote").textContent = info.note;
+    document.getElementById("gateNote").title = info.note;
+    document.getElementById("currentStatusText").textContent = info.badgeText;
+
+    document.getElementById("proofStepTitle").textContent = info.stepTitle;
+    document.getElementById("proofTheoremRef").textContent = info.thmRef;
+    document.getElementById("proofStepExplanation").textContent = info.explanation;
+
+    const atRoot = currentX <= 1n;
+    document.getElementById("btnStep").disabled = atRoot;
+    document.getElementById("btnAuto").disabled = atRoot;
+
+    const seqEl = document.getElementById("sequenceStrip");
+    seqEl.innerHTML = trajectoryList
+      .map((x, idx) => idx === trajectoryList.length - 1
+        ? `<span class="seq-current">${x.toString()}</span>`
+        : x.toString())
+      .join(" \u2794 ");
+    seqEl.scrollTop = seqEl.scrollHeight;
+
+    renderSparkline();
+    renderBits(currentX, d);
+
+    if (announceSr) {
+      document.getElementById("srAnnouncer").textContent =
+        `Step ${stepCount}: X equals ${currentX.toString()}. ${info.badgeText}.`;
+    }
+  }
+
+  function renderBits(X, d) {
+    const bitStrip = document.getElementById("bitStrip");
+    bitStrip.innerHTML = "";
+    const binStr = X.toString(2);
+    const len = binStr.length;
+
+    let t2Count = 0;
+    let t1Count = d.K1;
+    let evCount = d.isEven ? d.trailingZeros : 0;
+
+    if (!d.isEven && d.M0 === 0n && X > 1n) {
+      const ghostValve = document.createElement("div");
+      ghostValve.className = "bit-cell bit-valve-ghost";
+      ghostValve.setAttribute("role", "listitem");
+      ghostValve.title = "Leading w=0 Boundary Valve (M0 = 0)";
+      ghostValve.innerHTML = `<span class="bit-role">V</span><span class="bit-val">0</span><span class="bit-idx">2^${d.K1}</span>`;
+      bitStrip.appendChild(ghostValve);
+    }
+
+    for (let i = 0; i < len; i++) {
+      const bitChar = binStr[i];
+      const bitIdx = len - 1 - i;
+      const cell = document.createElement("div");
+      cell.className = "bit-cell";
+      cell.setAttribute("role", "listitem");
+      let roleTag = "T1";
+
+      if (d.isEven) {
+        if (bitIdx < d.trailingZeros) {
+          cell.classList.add("bit-even");
+          roleTag = "\u00F72";
+        } else if (bitIdx < d.trailingZeros + d.K1) {
+          cell.classList.add("bit-tank1");
+          roleTag = "T1";
+        } else if (bitIdx === d.trailingZeros + d.K1) {
+          cell.classList.add("bit-valve");
+          roleTag = "V";
+        } else {
+          cell.classList.add("bit-tank2");
+          roleTag = "T2";
+          t2Count++;
+        }
+      } else {
+        if (bitIdx < d.K1) {
+          cell.classList.add("bit-tank1");
+          roleTag = "T1";
+        } else if (bitIdx === d.K1) {
+          cell.classList.add("bit-valve");
+          roleTag = "V";
+        } else {
+          cell.classList.add("bit-tank2");
+          roleTag = "T2";
+          t2Count++;
+        }
+      }
+
+      cell.innerHTML = `<span class="bit-role">${roleTag}</span><span class="bit-val">${bitChar}</span><span class="bit-idx">2^${bitIdx}</span>`;
+      bitStrip.appendChild(cell);
+    }
+
+    const totalSeg = Math.max(1, t2Count + t1Count + evCount);
+    document.getElementById("barTank2").style.width = `${(t2Count / totalSeg) * 100}%`;
+    document.getElementById("barTank1").style.width = `${(t1Count / totalSeg) * 100}%`;
+    document.getElementById("barEven").style.width = `${(evCount / totalSeg) * 100}%`;
+  }
+
+  function executeStep(fromAuto = false) {
+    if (currentX <= 1n) return;
+
+    const prevX = currentX;
+    const d = decomposeBig(prevX);
+    let nextX = 1n;
+    let proofStepPill = "";
+    let detailMsg = "";
+    let category = "odd";
+
+    if (simMode === "standard") {
+      if (d.isEven) {
+        nextX = prevX / 2n;
+        category = "even";
+        const nextDecomp = decomposeBig(nextX);
+        if (!nextDecomp.isEven && d.trailingZeros === 1) {
+          const isMatch = (nextDecomp.M0 & 1n) === (BigInt(nextDecomp.K1) & 1n);
+          if (isMatch) category = "crash";
+          proofStepPill = "Step 2: 0-Valve Cleared";
+          detailMsg = `${prevX} / 2 = ${nextX} (Odd state: K\u2081=${nextDecomp.K1}, M\u2080=${nextDecomp.M0}${isMatch ? " \u2014 Matching Parity!" : ""})`;
+        } else {
+          proofStepPill = "Base-2 Right Shift (\u00F72)";
+          detailMsg = `${prevX} / 2 = ${nextX} (Erased 1 trailing '0' bit; ${d.trailingZeros - 1} zero(s) remain)`;
+        }
+      } else {
+        nextX = 3n * prevX + 1n;
+        if (d.M0 === 0n && d.K1 >= 2) {
+          category = "crash";
+          proofStepPill = "Step 4: w=0 Trapdoor";
+          detailMsg = `3(${prevX})+1 = ${nextX} (Burning pure Mersenne 2^${d.K1}-1 with empty Tank 2 M\u2080=0)`;
+        } else if (d.K1 === 1) {
+          proofStepPill = "Step 1 / 4: Single-One Burn";
+          detailMsg = `3(${prevX})+1 = ${nextX} (Burned single trailing '1' bit; divisible by 2^${v2Big(nextX)})`;
+        } else {
+          const isMatch = (d.M0 & 1n) === (BigInt(d.K1) & 1n);
+          if (isMatch) category = "crash";
+          proofStepPill = `Step 2/3: Burn Tank 1 (K\u2081=${d.K1})`;
+          detailMsg = `3(${prevX})+1 = ${nextX} (Consumed 1 active '1' bit from Tank 1; shifts 0-valve right)`;
+        }
+      }
+    } else {
+      if (d.isEven) {
+        const z = d.trailingZeros;
+        nextX = prevX >> BigInt(z);
+        category = "crash";
+        proofStepPill = `Phase II: Even Collapse (\u00F72^${z})`;
+        detailMsg = `Divided out all ${z} trailing zeros in one jump: ${prevX} / ${1n << BigInt(z)} = ${nextX}`;
+      } else {
+        const stripped = corePiBig(prevX);
+        if (stripped !== prevX) {
+          const { s } = strip01Big(prevX);
+          nextX = stripped;
+          proofStepPill = "Step 1: \u03C0 Core Projection";
+          detailMsg = `Stripped s=${s} inert '01\u2082' bit-pair(s) via Lemma 3.1: ${prevX} \u2794 ${nextX}`;
+        } else if (d.K1 === 1) {
+          const val = 3n * prevX + 1n;
+          const z = v2Big(val);
+          nextX = corePiBig(val >> BigInt(z));
+          proofStepPill = "Step 4: Type-0 Gap Erosion";
+          detailMsg = `Type-0 contraction (Theorem 5.1): (3\u00B7${prevX}+1)/2^${z} \u2794 \u03C0 = ${nextX}`;
+        } else {
+          const H = calculateHBig(d.K1, d.M0);
+          const isMatch = (d.M0 & 1n) === (BigInt(d.K1) & 1n);
+          nextX = H;
+          if (d.M0 === 0n) {
+            category = "crash";
+            proofStepPill = "Step 4: w=0 Trapdoor";
+            detailMsg = `M\u2080=0 Mersenne Trapdoor (Theorem 4.1(4)): H_${d.K1}(0) = C_${d.K1} = ${H} \u2262 3 (mod 4)`;
+          } else if (isMatch) {
+            category = "crash";
+            proofStepPill = "Step 2: Gate 1A Blowout";
+            detailMsg = `Matching Parity (K\u2081=${d.K1}, M\u2080=${d.M0}): H_${d.K1}(${d.M0}) = ${H} is EVEN (\u00F72^${1 + v2Big(H)})`;
+          } else if ((H & 3n) === 1n) {
+            proofStepPill = "Step 2: Gate 1B Exit";
+            detailMsg = `Collapsed K\u2081=${d.K1} ones to H_${d.K1}(${d.M0}) = ${H} \u2261 1 (mod 4) (Exits climb)`;
+          } else {
+            const nextK1 = v2Big(H + 1n);
+            proofStepPill = "Step 3: Gate 1C Suffix-Burn";
+            detailMsg = `Collapsed K\u2081=${d.K1} \u2794 K\u2081'=${nextK1} (H = ${H}), burning ${nextK1 + 1} bits from Tank 2`;
+          }
+        }
+      }
+    }
+
+    currentX = nextX;
+    if (currentX > peakX) peakX = currentX;
+    stepCount++;
+    trajectoryList.push(currentX);
+    addLog(stepCount, prevX, currentX, proofStepPill, detailMsg, category);
+    updateDisplay(!fromAuto || currentX === 1n);
+
+    if (currentX === 1n && autoTimer) {
+      stopAutoRun();
+    }
+  }
+
+  function addLog(step, prev, next, pillText, msg, category = "odd") {
+    logEntries.unshift({ step, prev, next, pillText, msg, category });
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const log = document.getElementById("logContainer");
+    const filtered = logEntries.filter(item => {
+      if (logFilter === "all") return true;
+      if (logFilter === "odd") return item.category !== "even" || item.step === 0;
+      if (logFilter === "crash") return item.category === "crash" || item.step === 0;
+      return true;
+    });
+
+    document.getElementById("logCountBadge").textContent =
+      logFilter === "all"
+        ? `${logEntries.length} ${logEntries.length === 1 ? "entry" : "entries"}`
+        : `${filtered.length} / ${logEntries.length} shown`;
+
+    log.innerHTML = filtered.map(item => `
+      <div class="log-row">
+        <div class="log-row-top">
+          <span style="font-weight:700; color:#f8fafc;">#${item.step}: ${item.prev.toString()} \u2794 ${item.next.toString()}</span>
+          <span class="proof-pill">${item.pillText}</span>
+        </div>
+        <div style="color:var(--text-secondary); line-height:1.3;">${item.msg}</div>
+      </div>
+    `).join("");
+  }
+
+  function stopAutoRun() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    const btn = document.getElementById("btnAuto");
+    btn.textContent = "Auto Run";
+    btn.setAttribute("aria-pressed", "false");
+  }
+
+  function startAutoRun() {
+    if (currentX <= 1n) return;
+    stopAutoRun();
+    const intervalMs = Number(document.getElementById("speedSelect").value) || 300;
+    const btn = document.getElementById("btnAuto");
+    btn.textContent = "Pause";
+    btn.setAttribute("aria-pressed", "true");
+    autoTimer = setInterval(() => executeStep(true), intervalMs);
+  }
+
+  function syncPresetChips(valStr) {
+    document.querySelectorAll(".chip").forEach(btn => {
+      const match = btn.getAttribute("data-val") === String(valStr).trim();
+      btn.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+  }
+
+  function applyMode(isAccelerated) {
+    simMode = isAccelerated ? "accelerated" : "standard";
+    const toggle = document.getElementById("modeToggleSwitch");
+    toggle.checked = isAccelerated;
+    toggle.setAttribute("aria-checked", isAccelerated ? "true" : "false");
+    document.getElementById("lblStandard").classList.toggle("active-mode", !isAccelerated);
+    document.getElementById("lblAccelerated").classList.toggle("active-mode", isAccelerated);
+    document.getElementById("modeDescription").innerHTML = isAccelerated
+      ? "Accelerated Core Mode collapses entire blocks of K<sub>1</sub> trailing ones in 1 step via H<sub>K1</sub>(M<sub>0</sub>) and strips inert '01' tails via &pi;."
+      : "Standard Mode shows every elementary step (3n+1 if odd, n/2 if even) while tracking Tank 1 &amp; Tank 2.";
+    initLab(document.getElementById("inputNumber").value || "7");
+  }
+
+  function parsePositiveBigInt(raw) {
+    const cleaned = String(raw ?? "").trim();
+    if (!/^\d+$/.test(cleaned)) return null;
+    const val = BigInt(cleaned);
+    return val >= 1n ? val : null;
+  }
+
+  function initLab(rawVal) {
+    const errEl = document.getElementById("inputError");
+    const parsed = parsePositiveBigInt(rawVal);
+    if (parsed === null) {
+      errEl.textContent = "Enter a whole number \u2265 1.";
+      return;
+    }
+    errEl.textContent = "";
+    currentX = parsed;
+    initialX = parsed;
+    peakX = parsed;
+    stepCount = 0;
+    trajectoryList = [currentX];
+    logEntries = [];
+    stopAutoRun();
+    syncPresetChips(parsed.toString());
+
+    addLog(
+      0,
+      initialX,
+      initialX,
+      simMode === "standard" ? "Standard Mode Ready" : "Accelerated Mode Ready",
+      `Initialized at X = ${initialX.toString()} (${initialX.toString(2)}\u2082).`,
+      "odd"
+    );
+    updateDisplay(true);
+  }
+
+  document.getElementById("modeToggleSwitch").addEventListener("change", (e) => {
+    applyMode(e.target.checked);
+  });
+
+  document.getElementById("lblStandard").addEventListener("click", () => applyMode(false));
+  document.getElementById("lblAccelerated").addEventListener("click", () => applyMode(true));
+  document.getElementById("btnStep").addEventListener("click", () => executeStep(false));
+  document.getElementById("btnReset").addEventListener("click", () => {
+    initLab(document.getElementById("inputNumber").value || "7");
+  });
+
+  document.getElementById("inputNumber").addEventListener("change", (e) => {
+    initLab(e.target.value);
+  });
+
+  document.getElementById("inputNumber").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      initLab(e.target.value);
+    }
+  });
+
+  document.getElementById("btnAuto").addEventListener("click", () => {
+    if (autoTimer) {
+      stopAutoRun();
+    } else {
+      startAutoRun();
+    }
+  });
+
+  document.getElementById("speedSelect").addEventListener("change", () => {
+    if (autoTimer) startAutoRun();
+  });
+
+  document.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-val");
+      document.getElementById("inputNumber").value = val;
+      initLab(val);
+    });
+  });
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      logFilter = btn.getAttribute("data-filter");
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderLogs();
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    renderSparkline();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "select" || tag === "textarea" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "s") {
+      e.preventDefault();
+      executeStep(false);
+    } else if (key === "a") {
+      e.preventDefault();
+      if (autoTimer) stopAutoRun(); else startAutoRun();
+    } else if (key === "r") {
+      e.preventDefault();
+      initLab(document.getElementById("inputNumber").value || "7");
+    }
+  });
+
+  initLab("7");
+</script>
+
+</body>
+</html>
