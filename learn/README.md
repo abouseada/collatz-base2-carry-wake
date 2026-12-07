@@ -8,7 +8,7 @@ Welcome! This educational hub demystifies the 90-year-old **Collatz Conjecture (
 
 | Experience | Fast Track (5 Min Intuition) | Deep-Dive Track (15 Min In-Depth) |
 | :--- | :--- | :--- |
-| **Interactive Web Lab** | [Open Interactive Lab in Browser](index.html) *(Test any number live!)* | [Open Interactive Lab in Browser](index.html) |
+| **Interactive Web Lab** | [Open Interactive Lab in Browser](https://abouseada.github.io/collatz-base2-carry-wake/learn/index.html) *(Test any number live!)* | [Open Interactive Lab in Browser](https://abouseada.github.io/collatz-base2-carry-wake/learn/index.html) |
 | **Video Walkthrough** | [Watch Video Walkthrough (MP4)](media/collatz_proof_walkthrough.mp4) | [Watch Video Walkthrough (MP4)](media/collatz_proof_walkthrough.mp4) |
 | **Infographic Poster** | [View High-Level Infographic (PNG)](media/infographic_high_level.png) | [View Detailed Infographic (PNG)](media/infographic_detailed.png) |
 | **Slide Presentation** | [Read High-Level Slides (PDF)](media/collatz_slides_high_level.pdf) | [Read Detailed Slides (PDF)](media/collatz_slides_detailed.pdf) |
