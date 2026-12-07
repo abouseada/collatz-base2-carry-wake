@@ -944,6 +944,52 @@
       border-bottom: none;
     }
 
+    .log-row.cat-crash { border-left: 3px solid #10b981; padding-left: 7px; }
+    .log-row.cat-pi { border-left: 3px solid #c084fc; padding-left: 7px; }
+    .log-row.cat-odd { border-left: 3px solid #38bdf8; padding-left: 7px; }
+    .log-row.cat-even { border-left: 3px solid #475569; padding-left: 7px; }
+    .proof-pill.pill-pi { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.45); }
+    .proof-pill.pill-crash { background: rgba(16, 185, 129, 0.18); color: #a7f3d0; border-color: rgba(16, 185, 129, 0.45); }
+    .substeps-box {
+      margin-top: 3px;
+      padding: 4px 7px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .substeps-title {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+    .substep-item {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .substep-tag {
+      display: inline-block;
+      min-width: 0;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+    .sub-burn .substep-tag { color: #fbbf24; }
+    .sub-valve .substep-tag { color: #f87171; }
+    .sub-shift .substep-tag { color: #34d399; }
+    .sub-pi .substep-tag { color: #c084fc; }
+    .sub-split .substep-tag, .sub-std .substep-tag, .sub-sib .substep-tag { color: #7dd3fc; }
+    .substep-more { font-size: 0.64rem; color: var(--text-muted); font-style: italic; }
+    .seq-arrow-pi { color: #c084fc; font-weight: 700; }
     .proof-pill {
       display: inline-block;
       padding: 1px 6px;
@@ -1073,7 +1119,6 @@
 
     <div class="presets" role="group" aria-label="Curated Flight Log Presets">
       <span class="presets-label">Curated Flight Logs:</span>
-      <button class="chip" data-val="7" aria-pressed="true" type="button">7 (16-Step Test)</button>
       <button class="chip" data-val="35" aria-pressed="false" type="button">35 (Step 2: Gate 1A)</button>
       <button class="chip" data-val="11" aria-pressed="false" type="button">11 (Step 2: Gate 1B)</button>
       <button class="chip" data-val="15" aria-pressed="false" type="button">15 (Step 4: M&#8320;=0)</button>
@@ -1088,121 +1133,159 @@
   <!-- Row 3: Main Two-Column Workspace -->
   <main id="mainWorkspace" class="workspace-grid">
     <!-- Left Column: [1] Stacked Altitude Graph + Sequence Numbers -> [2] Proof Step Banner -> [3] KPIs -> [4] Binary Register -->
-    <div class="col-panel">
-      <!-- 1. Live Trajectory & Log2(X) Altitude Curve (Graph Stacked Above Sequence Numbers) -->
-      <section class="card sequence-card" aria-labelledby="trajHeading">
-        <div class="section-header">
-          <span id="trajHeading">Live Trajectory &amp; Log&#8322;(X) Altitude Curve</span>
-          <div class="traj-meta-group">
-            <span id="peakXBadge" class="traj-pill">Peak X: 7</span>
-            <span id="stepCountBadge">Step: 0 | X = 7 (111&#8322;)</span>
-          </div>
-        </div>
-        <div class="trajectory-body">
-          <div id="sparklineBox" class="sparkline-box">
-            <span id="sparkTopLabel" class="sparkline-axis-label sparkline-axis-top">Peak log&#8322;: 2.81</span>
-            <span class="sparkline-axis-label sparkline-axis-bottom">Ground: X = 1 (log&#8322; = 0)</span>
-            <svg id="altitudeSparkline" class="sparkline-svg" role="img" aria-label="Log base 2 altitude curve of the Collatz trajectory">
-              <title id="sparklineTitle">Trajectory altitude curve</title>
-              <defs>
-                <linearGradient id="altitudeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"></stop>
-                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"></stop>
-                </linearGradient>
-              </defs>
-              <line id="sparkBaseline" x1="0" y1="42" x2="760" y2="42" stroke="#475569" stroke-dasharray="4,4" stroke-width="1"></line>
-              <polygon id="sparkArea" fill="url(#altitudeAreaGrad)" points=""></polygon>
-              <polyline id="sparkPolyline" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""></polyline>
-              <circle id="sparkPeakDot" cx="0" cy="0" r="3.5" fill="#f87171"></circle>
-              <circle id="sparkDot" cx="0" cy="0" r="4" fill="#fbbf24" stroke="#090e1a" stroke-width="1.2"></circle>
-            </svg>
-          </div>
-          <div id="sequenceStrip" class="sequence-strip" tabindex="0" aria-label="Trajectory sequence values">7</div>
-        </div>
-      </section>
+      <div class="col-panel">
+          <!-- 1. Live Trajectory & Log2(X) Altitude Curve (Graph Stacked Above Sequence Numbers) -->
+          <section class="card sequence-card" aria-labelledby="trajHeading">
+              <style>
+                  /* Compact Trajectory Sequence Values */
+                  .sequence-card {
+                      padding-bottom: 10px;
+                  }
 
-      <!-- 2. Proof Step Banner & 6-Stage Progress Rail -->
-      <section class="proof-step-banner" aria-labelledby="proofStepTitle">
-        <div class="proof-rail" role="list" aria-label="6-Stage Proof Progression">
-          <div class="rail-step" id="rail1" role="listitem">1. 01-Core &pi;</div>
-          <div class="rail-step" id="rail2" role="listitem">2. Mod-4 Gate</div>
-          <div class="rail-step" id="rail3" role="listitem">3. Suffix-Burn</div>
-          <div class="rail-step" id="rail4" role="listitem">4. w=0 / Type-0</div>
-          <div class="rail-step" id="rail5" role="listitem">5. Mod-3 Vise</div>
-          <div class="rail-step" id="rail6" role="listitem">6. Ground X=1</div>
-        </div>
-        <div class="proof-step-header">
-          <span class="proof-step-tag" id="proofStepTitle">Proof Step Inspector</span>
-          <span class="proof-thm-ref" id="proofTheoremRef">Ready to Launch</span>
-        </div>
-        <div class="proof-step-desc" id="proofStepExplanation">
-          Click "Burn 1 Step" or "Auto Run" to watch which step of the Base-2 Proof governs the current number.
-        </div>
-      </section>
+                      .sequence-card .trajectory-body {
+                          display: flex;
+                          flex-direction: column;
+                          gap: 6px;
+                      }
 
-      <!-- 3. 4-Column KPI Strip -->
-      <section class="metrics-grid" aria-label="Two-Tank Telemetry KPIs">
-        <div class="metric-box">
-          <div class="metric-title">Tank 2: Reserve (M&#8320;)</div>
-          <div class="metric-value" style="color:var(--tank2-color);" id="valM0">0</div>
-          <div class="metric-sub" id="parityM0">Parity: EVEN</div>
-        </div>
+                      .sequence-card .sequence-strip {
+                          height: 32px;
+                          min-height: 32px;
+                          max-height: 32px;
+                          padding: 4px 10px;
+                          font-size: 12px;
+                          line-height: 20px;
+                          display: flex;
+                          align-items: center;
+                          gap: 6px;
+                          overflow-x: auto;
+                          overflow-y: hidden;
+                          white-space: nowrap;
+                          box-sizing: border-box;
+                      }
+              </style>
 
-        <div class="metric-box">
-          <div class="metric-title">Tank 1: Booster (K&#8321;)</div>
-          <div class="metric-value" style="color:var(--tank1-color);" id="valK1">3</div>
-          <div class="metric-sub" id="parityK1">Parity: ODD</div>
-        </div>
-
-        <div class="metric-box">
-          <div class="metric-title">Active Gate / State</div>
-          <div id="gateBadge">
-            <span class="status-badge badge-root">-</span>
-          </div>
-          <div class="metric-sub" id="gateNote">-</div>
-        </div>
-
-        <div class="metric-box">
-          <div class="metric-title">Potential (&Lambda;<sub>2/3</sub>)</div>
-          <div class="metric-value" style="color:#c084fc;" id="valPotential">2.00</div>
-          <div class="metric-sub">log&#8322;(2M&#8320;+1) + (2/3)K&#8321;</div>
-        </div>
-      </section>
-
-      <!-- 4. Binary Register Anatomy Card -->
-      <section class="card register-card" aria-labelledby="regHeading">
-        <div class="section-header">
-          <span id="regHeading">Binary Register Anatomy: X = (2M&#8320; + 1)&middot;2<sup>K&#8321;</sup> &minus; 1 = [M&#8320;]&#8322; 0 [11...1]&#8322;</span>
-          <span id="currentStatusText" style="color:#38bdf8;">Engine Ready</span>
-        </div>
-
-        <div class="engine-display">
-          <div id="bitStrip" class="bit-strip" role="list" aria-label="Binary bit cells from most significant to least significant"></div>
-
-          <div class="anatomy-footer">
-            <div class="anatomy-summary-row">
-              <span id="formulaReadout" class="formula-readout">X = (2&middot;0 + 1)&middot;2&sup3; &minus; 1 = 7</span>
-              <div class="ratio-group">
-                <span id="bitCountSummary">3 bits</span>
-                <div class="tank-ratio-bar" role="img" aria-label="Proportional bit allocation bar across Tank 2, Valve, Tank 1, and trailing zeros">
-                  <div id="barTank2" class="ratio-seg-t2" style="width:0%;"></div>
-                  <div class="ratio-seg-v"></div>
-                  <div id="barTank1" class="ratio-seg-t1" style="width:100%;"></div>
-                  <div id="barEven" class="ratio-seg-ev" style="width:0%;"></div>
-                </div>
+              <div class="section-header">
+                  <span id="trajHeading">Live Trajectory &amp; Log₂(X) Altitude Curve</span>
+                  <div class="traj-meta-group">
+                      <span id="peakXBadge" class="traj-pill">Peak X: 7</span>
+                      <span id="stepCountBadge">Step: 0 | X = 7 (111₂)</span>
+                  </div>
               </div>
-            </div>
+          </section>
+          <section class="card sequence-card" aria-labelledby="trajHeading">
+              <div class="section-header">
+                  <span id="trajHeading">Live Trajectory &amp; Log&#8322;(X) Altitude Curve</span>
+                  <div class="traj-meta-group">
+                      <span id="peakXBadge" class="traj-pill">Peak X: 7</span>
+                      <span id="stepCountBadge">Step: 0 | X = 7 (111&#8322;)</span>
+                  </div>
+              </div>
+              <div class="trajectory-body">
+                  <div id="sparklineBox" class="sparkline-box">
+                      <span id="sparkTopLabel" class="sparkline-axis-label sparkline-axis-top">Peak log&#8322;: 2.81</span>
+                      <span class="sparkline-axis-label sparkline-axis-bottom">Ground: X = 1 (log&#8322; = 0)</span>
+                      <svg id="altitudeSparkline" class="sparkline-svg" role="img" aria-label="Log base 2 altitude curve of the Collatz trajectory">
+                          <title id="sparklineTitle">Trajectory altitude curve</title>
+                          <defs>
+                              <linearGradient id="altitudeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"></stop>
+                                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"></stop>
+                              </linearGradient>
+                          </defs>
+                          <line id="sparkBaseline" x1="0" y1="42" x2="760" y2="42" stroke="#475569" stroke-dasharray="4,4" stroke-width="1"></line>
+                          <polygon id="sparkArea" fill="url(#altitudeAreaGrad)" points=""></polygon>
+                          <polyline id="sparkPolyline" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""></polyline>
+                          <circle id="sparkPeakDot" cx="0" cy="0" r="3.5" fill="#f87171"></circle>
+                          <circle id="sparkDot" cx="0" cy="0" r="4" fill="#fbbf24" stroke="#090e1a" stroke-width="1.2"></circle>
+                      </svg>
+                  </div>
+                  <div id="sequenceStrip" class="sequence-strip" tabindex="0" aria-label="Trajectory sequence values">7</div>
+              </div>
+          </section>
 
-            <div class="legend-bar" aria-label="Register cell legend">
-              <div class="legend-item"><span class="legend-swatch bit-tank2">T2</span>Tank 2: M&#8320; prefix</div>
-              <div class="legend-item"><span class="legend-swatch bit-valve" style="animation:none;">V</span>0-Valve (2<sup>K&#8321;</sup>)</div>
-              <div class="legend-item"><span class="legend-swatch bit-tank1">T1</span>Tank 1: K&#8321; ones</div>
-              <div class="legend-item"><span class="legend-swatch bit-even">&divide;2</span>Trailing 0s</div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+          <!-- 2. Proof Step Banner & 6-Stage Progress Rail -->
+          <section class="proof-step-banner" aria-labelledby="proofStepTitle">
+              <div class="proof-rail" role="list" aria-label="6-Stage Proof Progression">
+                  <div class="rail-step" id="rail1" role="listitem">1. 01-Core &pi;</div>
+                  <div class="rail-step" id="rail2" role="listitem">2. Mod-4 Gate</div>
+                  <div class="rail-step" id="rail3" role="listitem">3. Suffix-Burn</div>
+                  <div class="rail-step" id="rail4" role="listitem">4. w=0 / Type-0</div>
+                  <div class="rail-step" id="rail5" role="listitem">5. Mod-3 Vise</div>
+                  <div class="rail-step" id="rail6" role="listitem">6. Ground X=1</div>
+              </div>
+              <div class="proof-step-header">
+                  <span class="proof-step-tag" id="proofStepTitle">Proof Step Inspector</span>
+                  <span class="proof-thm-ref" id="proofTheoremRef">Ready to Launch</span>
+              </div>
+              <div class="proof-step-desc" id="proofStepExplanation">
+                  Click "Burn 1 Step" or "Auto Run" to watch which step of the Base-2 Proof governs the current number.
+              </div>
+          </section>
+
+          <!-- 3. 4-Column KPI Strip -->
+          <section class="metrics-grid" aria-label="Two-Tank Telemetry KPIs">
+              <div class="metric-box">
+                  <div class="metric-title">Tank 2: Reserve (M&#8320;)</div>
+                  <div class="metric-value" style="color:var(--tank2-color);" id="valM0">0</div>
+                  <div class="metric-sub" id="parityM0">Parity: EVEN</div>
+              </div>
+
+              <div class="metric-box">
+                  <div class="metric-title">Tank 1: Booster (K&#8321;)</div>
+                  <div class="metric-value" style="color:var(--tank1-color);" id="valK1">3</div>
+                  <div class="metric-sub" id="parityK1">Parity: ODD</div>
+              </div>
+
+              <div class="metric-box">
+                  <div class="metric-title">Active Gate / State</div>
+                  <div id="gateBadge">
+                      <span class="status-badge badge-root">-</span>
+                  </div>
+                  <div class="metric-sub" id="gateNote">-</div>
+              </div>
+
+              <div class="metric-box">
+                  <div class="metric-title">Potential (&Lambda;<sub>2/3</sub>)</div>
+                  <div class="metric-value" style="color:#c084fc;" id="valPotential">2.00</div>
+                  <div class="metric-sub">log&#8322;(2M&#8320;+1) + (2/3)K&#8321;</div>
+              </div>
+          </section>
+
+          <!-- 4. Binary Register Anatomy Card -->
+          <section class="card register-card" aria-labelledby="regHeading">
+              <div class="section-header">
+                  <span id="regHeading">Binary Register Anatomy: X = (2M&#8320; + 1)&middot;2<sup>K&#8321;</sup> &minus; 1 = [M&#8320;]&#8322; 0 [11...1]&#8322;</span>
+                  <span id="currentStatusText" style="color:#38bdf8;">Engine Ready</span>
+              </div>
+
+              <div class="engine-display">
+                  <div id="bitStrip" class="bit-strip" role="list" aria-label="Binary bit cells from most significant to least significant"></div>
+
+                  <div class="anatomy-footer">
+                      <div class="anatomy-summary-row">
+                          <span id="formulaReadout" class="formula-readout">X = (2&middot;0 + 1)&middot;2&sup3; &minus; 1 = 7</span>
+                          <div class="ratio-group">
+                              <span id="bitCountSummary">3 bits</span>
+                              <div class="tank-ratio-bar" role="img" aria-label="Proportional bit allocation bar across Tank 2, Valve, Tank 1, and trailing zeros">
+                                  <div id="barTank2" class="ratio-seg-t2" style="width:0%;"></div>
+                                  <div class="ratio-seg-v"></div>
+                                  <div id="barTank1" class="ratio-seg-t1" style="width:100%;"></div>
+                                  <div id="barEven" class="ratio-seg-ev" style="width:0%;"></div>
+                              </div>
+                          </div>
+                      </div>
+
+                      <div class="legend-bar" aria-label="Register cell legend">
+                          <div class="legend-item"><span class="legend-swatch bit-tank2">T2</span>Tank 2: M&#8320; prefix</div>
+                          <div class="legend-item"><span class="legend-swatch bit-valve" style="animation:none;">V</span>0-Valve (2<sup>K&#8321;</sup>)</div>
+                          <div class="legend-item"><span class="legend-swatch bit-tank1">T1</span>Tank 1: K&#8321; ones</div>
+                          <div class="legend-item"><span class="legend-swatch bit-even">&divide;2</span>Trailing 0s</div>
+                      </div>
+                  </div>
+              </div>
+          </section>
+      </div>
 
     <!-- Right Column: Dedicated Solely to Flight Telemetry & Proof Step Log (Newest First) -->
     <div class="col-panel">
@@ -1235,7 +1318,9 @@
   let simMode = "standard";
   let logFilter = "all";
   let trajectoryList = [7n];
+  let trajectoryArrows = [""];
   let logEntries = [];
+  const SUBSTEP_RENDER_LIMIT = 240;
 
   function v2Big(n) {
     if (n <= 0n) return 0;
@@ -1422,6 +1507,129 @@
     };
   }
 
+  function escHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* Accelerated Core macro-step: always lands on the next ODD state while
+     recording every underlying 3n+1, \u00F72, 0-Valve Clear, Gate-1A Shift,
+     and \u03C0-Equivalence sub-step for the telemetry log. */
+  function buildAcceleratedMacro(X) {
+    const substeps = [];
+    const add = (kind, tag, text) => substeps.push({ kind, tag, text });
+    const d = decomposeBig(X);
+
+    // Even starting value: shift out every trailing zero to reach the odd core.
+    if (d.isEven) {
+      let n = X;
+      const z = d.trailingZeros;
+      for (let i = 1; i <= z; i++) {
+        const nn = n >> 1n;
+        add("shift", `\u00F72 Shift ${i}/${z}:`, `${n} \u2794 ${nn}`);
+        n = nn;
+      }
+      return {
+        next: n,
+        pill: `Even Collapse (\u00F72^${z})`,
+        detail: `Erased all ${z} trailing zero(s) in one jump: ${X} / 2^${z} = ${n} (odd core).`,
+        category: "even",
+        arrow: "std",
+        micro: z,
+        substeps
+      };
+    }
+
+    // Step 1: \u03C0 core projection (inert 01-pair tail)
+    const pi = corePiBig(X);
+    if (pi !== X) {
+      const { u } = strip01Big(X);
+      const { s } = strip01Big(X);
+      const pairs = (u !== 0n && (u & 1n) === 0n) ? s - 1 : s;
+      add("split", "Binary split:",
+        `${X} = ${X.toString(2)}\u2082 = [${pi.toString(2)}]\u2082 [01]\u2082^${pairs}`);
+
+      // Standard (real) path from X, every elementary micro-step
+      let n = 3n * X + 1n;
+      add("std", "3n+1:", `3(${X})+1 = ${n}`);
+      let micro = 1;
+      while ((n & 1n) === 0n) {
+        const nn = n >> 1n;
+        add("std", "\u00F72:", `${n} \u2794 ${nn}`);
+        n = nn;
+        micro++;
+      }
+      const target = n;
+
+      // Sibling path from the projected core \u03C0(X)
+      let m = 3n * pi + 1n;
+      add("sib", "Sibling 3n+1:", `3(${pi})+1 = ${m}`);
+      while ((m & 1n) === 0n) {
+        const mm = m >> 1n;
+        add("sib", "Sibling \u00F72:", `${m} \u2794 ${mm}`);
+        m = mm;
+      }
+
+      add("pi", "\u03C0-Equivalence:",
+        `3(${X})+1 = 4^${pairs}\u00B7(3(${pi})+1) \u21D2 both paths land on odd ${target} \u21D2 ${X} \u2261\u03C0 ${pi}`);
+
+      return {
+        next: pi,
+        pill: "Step 1: \u03C0-Equivalence",
+        detail: `Stripped ${pairs} inert '01\u2082' pair(s) via Lemma 3.1 (3X+1 = 4^s(3U+1)): ${X} \u2261\u03C0 ${pi}, sharing odd successor ${target}.`,
+        category: "pi",
+        arrow: "pi",
+        micro,
+        substeps
+      };
+    }
+
+    // H_K1(M0) macro: burn K1 ones, clear the 0-valve, shift out Gate-1A zeros
+    const K1 = d.K1;
+    const M0 = d.M0;
+    let n = X;
+    for (let i = 1; i <= K1; i++) {
+      const a = 3n * n + 1n;
+      const b = a >> 1n;
+      add("burn", `Burn 1-Bit ${i}/${K1}:`, `${n} \u2794 ${a} (3n+1) \u2794 ${b} (\u00F72)`);
+      n = b;
+    }
+    const H = n >> 1n;
+    const zH = v2Big(H);
+    const isMatch = (M0 & 1n) === (BigInt(K1) & 1n);
+    const gateLbl = zH > 0 ? "EVEN \u2794 Gate 1A" : ((H & 3n) === 1n ? "ODD \u2794 Gate 1B" : "ODD \u2794 Gate 1C");
+    add("valve", "0-Valve Clear:", `${n} \u00F7 2 = H${K1 === 1 ? "\u2081" : "_" + K1}(${M0}) = ${H} (${gateLbl})`);
+
+    let m = H;
+    for (let i = 1; i <= zH; i++) {
+      const mm = m >> 1n;
+      add("shift", `Gate-1A Shift ${i}/${zH}:`, `${m} \u2794 ${mm} (\u00F72)`);
+      m = mm;
+    }
+
+    let pill;
+    let category = "odd";
+    if (M0 === 0n) {
+      pill = zH > 0 ? "Step 4: w=0 Trapdoor \u2794 Gate 1A" : "Step 4: w=0 Trapdoor";
+      category = "crash";
+    } else if (isMatch) {
+      pill = "Step 2: Gate 1A Blowout";
+      category = "crash";
+    } else if (K1 === 1 && (X & 7n) === 1n) {
+      pill = "Step 4: Type-0 Gap Erosion";
+    } else if ((H & 3n) === 1n) {
+      pill = "Step 2: Gate 1B Exit";
+    } else {
+      pill = "Step 3: Gate 1C Suffix-Burn";
+    }
+
+    const micro = 2 * K1 + 1 + zH;
+    const detail = zH > 0
+      ? `Burned K\u2081=${K1} one(s) with M\u2080=${M0}: H_${K1}(${M0}) = ${H} is EVEN, Gate 1A divides by 2^${zH} \u2794 odd ${m}. Direct odd jump ${X} \u2794 ${m} (${micro} elementary steps).`
+      : `Burned K\u2081=${K1} one(s) with M\u2080=${M0}: H_${K1}(${M0}) = ${H} is ODD (K\u2081'=${v2Big(H + 1n)}). Direct odd jump ${X} \u2794 ${m} (${micro} elementary steps).`;
+
+    return { next: m, pill, detail, category, arrow: "std", micro, substeps };
+  }
+
   function renderSparkline() {
     const svg = document.getElementById("altitudeSparkline");
     const poly = document.getElementById("sparkPolyline");
@@ -1550,10 +1758,17 @@
 
     const seqEl = document.getElementById("sequenceStrip");
     seqEl.innerHTML = trajectoryList
-      .map((x, idx) => idx === trajectoryList.length - 1
-        ? `<span class="seq-current">${x.toString()}</span>`
-        : x.toString())
-      .join(" \u2794 ");
+      .map((x, idx) => {
+        const num = idx === trajectoryList.length - 1
+          ? `<span class="seq-current">${x.toString()}</span>`
+          : x.toString();
+        if (idx === 0) return num;
+        const arrow = trajectoryArrows[idx] === "pi"
+          ? ` <span class="seq-arrow-pi" title="\u03C0-Equivalence (same odd successor)">\u2261\u03C0\u2794</span> `
+          : " \u2794 ";
+        return arrow + num;
+      })
+      .join("");
     seqEl.scrollTop = seqEl.scrollHeight;
 
     renderSparkline();
@@ -1640,6 +1855,8 @@
     let proofStepPill = "";
     let detailMsg = "";
     let category = "odd";
+    let substeps = [];
+    let arrowKind = "std";
 
     if (simMode === "standard") {
       if (d.isEven) {
@@ -1672,54 +1889,21 @@
         }
       }
     } else {
-      if (d.isEven) {
-        const z = d.trailingZeros;
-        nextX = prevX >> BigInt(z);
-        category = "crash";
-        proofStepPill = `Phase II: Even Collapse (\u00F72^${z})`;
-        detailMsg = `Divided out all ${z} trailing zeros in one jump: ${prevX} / ${1n << BigInt(z)} = ${nextX}`;
-      } else {
-        const stripped = corePiBig(prevX);
-        if (stripped !== prevX) {
-          const { s } = strip01Big(prevX);
-          nextX = stripped;
-          proofStepPill = "Step 1: \u03C0 Core Projection";
-          detailMsg = `Stripped s=${s} inert '01\u2082' bit-pair(s) via Lemma 3.1: ${prevX} \u2794 ${nextX}`;
-        } else if (d.K1 === 1) {
-          const val = 3n * prevX + 1n;
-          const z = v2Big(val);
-          nextX = corePiBig(val >> BigInt(z));
-          proofStepPill = "Step 4: Type-0 Gap Erosion";
-          detailMsg = `Type-0 contraction (Theorem 5.1): (3\u00B7${prevX}+1)/2^${z} \u2794 \u03C0 = ${nextX}`;
-        } else {
-          const H = calculateHBig(d.K1, d.M0);
-          const isMatch = (d.M0 & 1n) === (BigInt(d.K1) & 1n);
-          nextX = H;
-          if (d.M0 === 0n) {
-            category = "crash";
-            proofStepPill = "Step 4: w=0 Trapdoor";
-            detailMsg = `M\u2080=0 Mersenne Trapdoor (Theorem 4.1(4)): H_${d.K1}(0) = C_${d.K1} = ${H} \u2262 3 (mod 4)`;
-          } else if (isMatch) {
-            category = "crash";
-            proofStepPill = "Step 2: Gate 1A Blowout";
-            detailMsg = `Matching Parity (K\u2081=${d.K1}, M\u2080=${d.M0}): H_${d.K1}(${d.M0}) = ${H} is EVEN (\u00F72^${1 + v2Big(H)})`;
-          } else if ((H & 3n) === 1n) {
-            proofStepPill = "Step 2: Gate 1B Exit";
-            detailMsg = `Collapsed K\u2081=${d.K1} ones to H_${d.K1}(${d.M0}) = ${H} \u2261 1 (mod 4) (Exits climb)`;
-          } else {
-            const nextK1 = v2Big(H + 1n);
-            proofStepPill = "Step 3: Gate 1C Suffix-Burn";
-            detailMsg = `Collapsed K\u2081=${d.K1} \u2794 K\u2081'=${nextK1} (H = ${H}), burning ${nextK1 + 1} bits from Tank 2`;
-          }
-        }
-      }
+      const macro = buildAcceleratedMacro(prevX);
+      nextX = macro.next;
+      proofStepPill = macro.pill;
+      detailMsg = macro.detail;
+      category = macro.category;
+      substeps = macro.substeps;
+      arrowKind = macro.arrow;
     }
 
     currentX = nextX;
     if (currentX > peakX) peakX = currentX;
     stepCount++;
     trajectoryList.push(currentX);
-    addLog(stepCount, prevX, currentX, proofStepPill, detailMsg, category);
+    trajectoryArrows.push(arrowKind);
+    addLog(stepCount, prevX, currentX, proofStepPill, detailMsg, category, substeps, arrowKind);
     updateDisplay(!fromAuto || currentX === 1n);
 
     if (currentX === 1n && autoTimer) {
@@ -1727,8 +1911,8 @@
     }
   }
 
-  function addLog(step, prev, next, pillText, msg, category = "odd") {
-    logEntries.unshift({ step, prev, next, pillText, msg, category });
+  function addLog(step, prev, next, pillText, msg, category = "odd", substeps = [], arrow = "std") {
+    logEntries.unshift({ step, prev, next, pillText, msg, category, substeps, arrow });
     renderLogs();
   }
 
@@ -1746,15 +1930,36 @@
         ? `${logEntries.length} ${logEntries.length === 1 ? "entry" : "entries"}`
         : `${filtered.length} / ${logEntries.length} shown`;
 
-    log.innerHTML = filtered.map(item => `
-      <div class="log-row">
+    log.innerHTML = filtered.map(item => {
+      const arrowTxt = item.arrow === "pi" ? " \u2261\u03C0\u2794 " : " \u2794 ";
+      const pillCls = item.category === "pi" ? " pill-pi" : (item.category === "crash" ? " pill-crash" : "");
+      return `
+      <div class="log-row cat-${item.category}">
         <div class="log-row-top">
-          <span style="font-weight:700; color:#f8fafc;">#${item.step}: ${item.prev.toString()} \u2794 ${item.next.toString()}</span>
-          <span class="proof-pill">${item.pillText}</span>
+          <span style="font-weight:700; color:#f8fafc;">#${item.step}: ${item.prev.toString()}${arrowTxt}${item.next.toString()}</span>
+          <span class="proof-pill${pillCls}">${escHtml(item.pillText)}</span>
         </div>
-        <div style="color:var(--text-secondary); line-height:1.3;">${item.msg}</div>
-      </div>
-    `).join("");
+        <div style="color:var(--text-secondary); line-height:1.3;">${escHtml(item.msg)}</div>
+        ${renderSubsteps(item.substeps)}
+      </div>`;
+    }).join("");
+  }
+
+  function renderSubsteps(list) {
+    if (!list || list.length === 0) return "";
+    const row = (sub) =>
+      `<div class="substep-item sub-${sub.kind}"><span class="substep-tag">${escHtml(sub.tag)}</span>${escHtml(sub.text)}</div>`;
+    let body;
+    if (list.length <= SUBSTEP_RENDER_LIMIT) {
+      body = list.map(row).join("");
+    } else {
+      const half = SUBSTEP_RENDER_LIMIT / 2;
+      body = list.slice(0, half).map(row).join("") +
+        `<div class="substep-more">\u2026 ${list.length - SUBSTEP_RENDER_LIMIT} further sub-steps recorded (hidden for display performance) \u2026</div>` +
+        list.slice(-half).map(row).join("");
+    }
+    return `<div class="substeps-box" role="group" aria-label="Underlying sub-steps">
+          <div class="substeps-title">Underlying Step-by-Step Operations (${list.length})</div>${body}</div>`;
   }
 
   function stopAutoRun() {
@@ -1792,7 +1997,7 @@
     document.getElementById("lblStandard").classList.toggle("active-mode", !isAccelerated);
     document.getElementById("lblAccelerated").classList.toggle("active-mode", isAccelerated);
     document.getElementById("modeDescription").innerHTML = isAccelerated
-      ? "Accelerated Core Mode collapses entire blocks of K<sub>1</sub> trailing ones in 1 step via H<sub>K1</sub>(M<sub>0</sub>) and strips inert '01' tails via &pi;."
+      ? "Accelerated Core Mode jumps directly between odd states (H<sub>K1</sub>(M<sub>0</sub>) burn + Gate-1A shifts, or &pi;-equivalence); every underlying 3n+1 / &divide;2 sub-step is listed in the telemetry log."
       : "Standard Mode shows every elementary step (3n+1 if odd, n/2 if even) while tracking Tank 1 &amp; Tank 2.";
     initLab(document.getElementById("inputNumber").value || "7");
   }
@@ -1817,6 +2022,7 @@
     peakX = parsed;
     stepCount = 0;
     trajectoryList = [currentX];
+    trajectoryArrows = [""];
     logEntries = [];
     stopAutoRun();
     syncPresetChips(parsed.toString());
