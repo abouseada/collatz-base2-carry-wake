@@ -16,7 +16,7 @@
 * **Python Verification Suite (Suites 1–6):** [scripts/verify_collatz_base2_sieve.py](scripts/verify_collatz_base2_sieve.py)
 * **Archived Verification Log:** [logs/lean_verification_log.txt](logs/lean_verification_log.txt)
 * **Exploring the Collatz Discovery?** Visit our student-friendly [**Educational Discovery Hub (`learn/`)**](learn/):
-* **Video Walkthrough:** [`learn/media/collatz_proof_walkthrough.mp4`](learn/media/collatz_proof_walkthrough.mp4)
+* **Video Walkthrough:** [`learn/media/collatz_proof_walkthrough.mp4`](https://raw.githubusercontent.com/abouseada/collatz-base2-carry-wake/main/learn/media/collatz_proof_walkthrough.mp4)
 * **Infographic Posters:** [High-Level (PNG)](learn/media/infographic_high_level.png) &bull; [Detailed (PNG)](learn/media/infographic_detailed.png)
 * **Slide Presentations:** [High-Level (PDF)](learn/media/collatz_slides_high_level.pdf) &bull; [Detailed (PDF)](learn/media/collatz_slides_detailed.pdf)
 * **Interactive Browser Lab:** [Test Any Number Live](https://abouseada.github.io/collatz-base2-carry-wake/learn/)
